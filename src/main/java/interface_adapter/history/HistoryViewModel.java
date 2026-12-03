@@ -3,6 +3,9 @@ package interface_adapter.history;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Holds the current history state and notifies listeners when it changes.
+ */
 public class HistoryViewModel {
 
   public static final String VIEW_NAME = "history";
@@ -24,6 +27,9 @@ public class HistoryViewModel {
     listeners.add(listener);
   }
 
+  /**
+   * Notifies registered listeners to refresh the view.
+   */
   public void notifyStateChanged() {
     for (HistoryViewModelListener listener : listeners) {
       listener.stateChanged();

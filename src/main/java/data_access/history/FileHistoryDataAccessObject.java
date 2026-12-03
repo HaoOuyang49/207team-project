@@ -17,6 +17,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stores pantry history in a CSV file so records survive app restarts.
+ */
 public class FileHistoryDataAccessObject
         implements HistoryDataAccessInterface {
 
@@ -24,6 +27,12 @@ public class FileHistoryDataAccessObject
 
   private final Path csvFile;
 
+  /**
+   * Opens the history CSV file or creates one if needed.
+   *
+   * @param csvPath path to the history file
+   * @throws UncheckedIOException if the file cannot be initialized
+   */
   public FileHistoryDataAccessObject(String csvPath) {
     csvFile = Path.of(csvPath);
 
@@ -34,6 +43,7 @@ public class FileHistoryDataAccessObject
         Files.createDirectories(parent);
       }
 
+      // Only initialize the file if it is missing or empty.
       if (Files.notExists(csvFile)
               || Files.size(csvFile) == 0) {
 
@@ -54,6 +64,7 @@ public class FileHistoryDataAccessObject
 
     String row = toCsvRow(event);
 
+    // Avoid recording the same event twice.
     for (PantryEvent existing : readEvents()) {
       if (existing.getEventId().equals(event.getEventId())) {
         throw new IllegalArgumentException("Duplicate history event ID");
@@ -159,6 +170,7 @@ public class FileHistoryDataAccessObject
     );
   }
 
+  // Keep fields compatible with our simple CSV format.
   private void validateCsvField(String value) {
 
     if (value.contains(",")

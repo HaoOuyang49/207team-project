@@ -5,12 +5,26 @@ import interface_adapter.history.HistoryState;
 import interface_adapter.history.HistoryViewModel;
 import interface_adapter.history.HistoryViewModelListener;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
+/**
+ * Displays pantry history and waste statistics,
+ * with an optional date filter for the history log.
+ */
 public class HistoryView extends JPanel
         implements HistoryViewModelListener {
 
@@ -33,6 +47,12 @@ public class HistoryView extends JPanel
                   "Frequently Wasted"
           });
 
+  /**
+   * Sets up the history page, including the date filter and tables.
+   *
+   * @param controller handles history requests
+   * @param viewModel provides the data to display
+   */
   public HistoryView(HistoryController controller,
                      HistoryViewModel viewModel) {
 
@@ -124,6 +144,7 @@ public class HistoryView extends JPanel
     return panel;
   }
 
+  // History tables are read-only.
   private static DefaultTableModel createTableModel(
           String[] columns) {
 
@@ -135,6 +156,7 @@ public class HistoryView extends JPanel
     };
   }
 
+  // An empty date field means no date limit.
   private LocalDate parseDate(String text) {
 
     if (text.trim().isEmpty()) {
@@ -144,6 +166,9 @@ public class HistoryView extends JPanel
     return LocalDate.parse(text.trim());
   }
 
+  /**
+   * Reloads history using the current date filter.
+   */
   public void refresh() {
 
     try {
@@ -160,6 +185,9 @@ public class HistoryView extends JPanel
     }
   }
 
+  /**
+   * Updates both tables when the view model changes.
+   */
   @Override
   public void stateChanged() {
 

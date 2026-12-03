@@ -8,7 +8,11 @@ import use_case.history.HistoryOutputData;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Collections;
 
+/**
+ * Prepares history and waste statistics for display.
+ */
 public class HistoryPresenter implements HistoryOutputBoundary {
 
   private final HistoryViewModel historyViewModel;
@@ -17,13 +21,22 @@ public class HistoryPresenter implements HistoryOutputBoundary {
     this.historyViewModel = historyViewModel;
   }
 
+  /**
+   * Converts the use case results into table rows for the history view.
+   *
+   * @param outputData history events and waste statistics
+   */
   @Override
   public void prepareSuccessView(HistoryOutputData outputData) {
 
     List<HistoryState.HistoryRow> historyRows =
             new ArrayList<>();
 
-    for (PantryEvent event : outputData.getEvents()) {
+    // Show the most recently recorded events first.
+    List<PantryEvent> events = new ArrayList<>(outputData.getEvents());
+    Collections.reverse(events);
+
+    for (PantryEvent event : events) {
 
       String quantity = event.getQuantity().getAmount()
               + " " + event.getQuantity().getUnit();
@@ -72,6 +85,7 @@ public class HistoryPresenter implements HistoryOutputBoundary {
   @Override
   public void prepareFailView(String errorMessage) {
 
+    // Keep the previous results if the new request fails.
     HistoryState state = historyViewModel.getState();
 
     state.setErrorMessage(errorMessage);
