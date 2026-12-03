@@ -1,6 +1,7 @@
-package use_case.shopping_list;
+package use_case.shopping_list.create_list;
 
 import entity.ShoppingList;
+import use_case.shopping_list.ShoppingListDataAccessInterface;
 
 import java.io.IOException;
 

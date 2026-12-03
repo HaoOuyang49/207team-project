@@ -1,4 +1,4 @@
-package use_case.shopping_list;
+package use_case.shopping_list.remove_entry;
 
 public class RemoveEntryOutputData {
     private final String listName;

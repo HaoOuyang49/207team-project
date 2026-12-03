@@ -1,4 +1,4 @@
-package use_case.shopping_list;
+package use_case.shopping_list.add_entry;
 
 import entity.Unit;
 

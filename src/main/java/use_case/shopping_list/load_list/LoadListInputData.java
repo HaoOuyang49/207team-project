@@ -1,4 +1,4 @@
-package use_case.shopping_list;
+package use_case.shopping_list.load_list;
 
 public class LoadListInputData {
     private final String listName;
