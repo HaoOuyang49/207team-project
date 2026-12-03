@@ -1,5 +1,22 @@
 package app;
 
+import data_access.shopping_list.FileShoppingListDataAccessObject;
+import interface_adapter.shopping_list.ShoppingListViewModel;
+import interface_adapter.shopping_list.add_entry.AddEntryController;
+import interface_adapter.shopping_list.add_entry.AddEntryPresenter;
+import interface_adapter.shopping_list.create_list.CreateListController;
+import interface_adapter.shopping_list.create_list.CreateListPresenter;
+import interface_adapter.shopping_list.load_list.LoadListController;
+import interface_adapter.shopping_list.load_list.LoadListPresenter;
+import interface_adapter.shopping_list.remove_entry.RemoveEntryController;
+import interface_adapter.shopping_list.remove_entry.RemoveEntryPresenter;
+import use_case.shopping_list.ShoppingListDataAccessInterface;
+import use_case.shopping_list.add_entry.AddEntryInteractor;
+import use_case.shopping_list.create_list.CreateListInteractor;
+import use_case.shopping_list.load_list.LoadListInteractor;
+import use_case.shopping_list.remove_entry.RemoveEntryInteractor;
+import view.ShoppingListView;
+
 import data_access.pantry_access.PantryDataAccessObject;
 import entity.PantryEvent;
 import entity.PantryItemFactory;
@@ -62,6 +79,8 @@ public class AppBuilder {
     private final HistoryDataAccessInterface historyDataAccessObject;
 
     private HistoryView historyView;
+    private ShoppingListView shoppingListView;
+    private final ShoppingListDataAccessInterface shoppingListDataAccessObject;
 
     private DashboardViewModel dashboardViewModel;
     private DashboardView dashboardView;
@@ -74,6 +93,8 @@ public class AppBuilder {
     private EditItemController editItemController;
 
     public AppBuilder(String csvPath) {
+        shoppingListDataAccessObject = new FileShoppingListDataAccessObject(
+                Path.of(csvPath).resolveSibling("shopping_lists.csv").toString());
         pantryDataAccessObject = new PantryDataAccessObject(csvPath, pantryItemFactory);
         historyDataAccessObject = new FileHistoryDataAccessObject(
                 Path.of(csvPath).resolveSibling("history.csv").toString()
@@ -174,9 +195,27 @@ public class AppBuilder {
         cardPanel.add(historyView, PANTRY_HISTORY);
     }
 
+    private void addShoppingListView() {
+        final ShoppingListViewModel viewModel = new ShoppingListViewModel();
+        final LoadListController loadController = new LoadListController(
+                new LoadListInteractor(shoppingListDataAccessObject, new LoadListPresenter(viewModel)));
+        final CreateListController createController = new CreateListController(
+                new CreateListInteractor(shoppingListDataAccessObject,
+                        new CreateListPresenter(viewModel, loadController::execute)));
+        final AddEntryController addController = new AddEntryController(
+                new AddEntryInteractor(shoppingListDataAccessObject,
+                        new AddEntryPresenter(viewModel, loadController::execute)));
+        final RemoveEntryController removeController = new RemoveEntryController(
+                new RemoveEntryInteractor(shoppingListDataAccessObject,
+                        new RemoveEntryPresenter(viewModel, loadController::execute)));
+        shoppingListView = new ShoppingListView(viewModel, createController,
+                loadController, addController, removeController);
+        cardPanel.add(shoppingListView, SHOPPING_LISTS);
+    }
+
     public JFrame build() {
         cardPanel.add(createPlaceholder("Expired and Expiring"), EXPIRED_AND_EXPIRING);
-        cardPanel.add(createPlaceholder("Shopping Lists"), SHOPPING_LISTS);
+        addShoppingListView();
         cardPanel.add(createPlaceholder("Suggest Recipes"), RECIPES);
         addHistoryView();
 
@@ -215,7 +254,7 @@ public class AppBuilder {
         buttons.add(createNavigationButton(
                 "Dashboard", DashboardViewModel.VIEW_NAME, loadPantryController::execute));
         buttons.add(createNavigationButton("Expired and Expiring", EXPIRED_AND_EXPIRING));
-        buttons.add(createNavigationButton("Add/View Shopping Lists", SHOPPING_LISTS));
+        buttons.add(createNavigationButton("Add/View Shopping Lists", SHOPPING_LISTS, shoppingListView::refresh));
         buttons.add(createNavigationButton("Suggest Recipes", RECIPES));
         buttons.add(createNavigationButton("View Pantry History", PANTRY_HISTORY, historyView::refresh));
 
