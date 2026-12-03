@@ -7,6 +7,7 @@ import interface_adapter.suggest_recipes.SuggestRecipesViewModelListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -14,20 +15,42 @@ import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.IOException;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RecipeView extends JPanel implements SuggestRecipesViewModelListener {
 
     private final SuggestRecipesController controller;
     private final SuggestRecipesViewModel viewModel;
 
+    private static final int LINK_COLUMN = 3;
+    private static final String OPEN_LINK_TEXT = "Open ↗";
+    private static final int CELL_PADDING = 18;
+    private static final int MAX_COLUMN_WIDTH = 520;
+
     private final JLabel errorLabel = new JLabel(" ");
 
     private final DefaultTableModel recipeTableModel = createTableModel(
             new String[]{"Recipe", "You have", "You need", "Link"});
+
+    // The table shows "Open" rather than the address, so the recipe columns get
+    // the width instead; the addresses are kept here, one per row, for the click.
+    private final List<String> recipeUrls = new ArrayList<>();
+
+    private JTable recipeTable;
 
     public RecipeView(SuggestRecipesController controller,
                       SuggestRecipesViewModel viewModel) {
@@ -58,10 +81,8 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
 
         add(topPanel, BorderLayout.NORTH);
 
-        final JTable table = new JTable(recipeTableModel);
-        table.setFillsViewportHeight(true);
-        table.setRowHeight(24);
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        recipeTable = createRecipeTable();
+        add(new JScrollPane(recipeTable), BorderLayout.CENTER);
 
         stateChanged();
     }
@@ -92,14 +113,118 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
                 ? " " : state.getErrorMessage());
 
         recipeTableModel.setRowCount(0);
+        recipeUrls.clear();
 
         for (SuggestRecipesState.RecipeRow row : state.getRecipeRows()) {
+            recipeUrls.add(row.getSourceUrl());
             recipeTableModel.addRow(new Object[]{
                     row.getTitle(),
                     row.getUsedIngredients(),
                     row.getMissingIngredients(),
-                    row.getSourceUrl()
+                    OPEN_LINK_TEXT
             });
+        }
+
+        sizeColumnsToContent();
+    }
+
+    // Each column is measured against every value now in it, so "You have" takes
+    // only what one word needs and the ingredient lists get the rest. Anything
+    // past the cap stays truncated, and its tooltip still carries the full text.
+    private void sizeColumnsToContent() {
+        if (recipeTable == null) {
+            return;
+        }
+
+        for (int column = 0; column < recipeTable.getColumnCount(); column++) {
+            int widest = headerWidth(column);
+
+            for (int row = 0; row < recipeTable.getRowCount(); row++) {
+                final Component cell = recipeTable.prepareRenderer(
+                        recipeTable.getCellRenderer(row, column), row, column);
+                widest = Math.max(widest, cell.getPreferredSize().width);
+            }
+
+            recipeTable.getColumnModel().getColumn(column).setPreferredWidth(
+                    Math.min(widest + CELL_PADDING, MAX_COLUMN_WIDTH));
+        }
+    }
+
+    private int headerWidth(int column) {
+        final TableColumn tableColumn = recipeTable.getColumnModel().getColumn(column);
+        final TableCellRenderer renderer = recipeTable.getTableHeader().getDefaultRenderer();
+
+        return renderer.getTableCellRendererComponent(
+                recipeTable, tableColumn.getHeaderValue(), false, false, -1, column)
+                .getPreferredSize().width;
+    }
+
+    // Columns are narrower than their contents, so every cell carries its own
+    // full text as a tooltip and nothing is readable only by guesswork.
+    private JTable createRecipeTable() {
+        final JTable table = new JTable(recipeTableModel) {
+            @Override
+            public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
+                final Component component = super.prepareRenderer(renderer, row, column);
+                if (component instanceof JComponent) {
+                    ((JComponent) component).setToolTipText(tooltipFor(row, column));
+                }
+                return component;
+            }
+        };
+
+        table.setFillsViewportHeight(true);
+        table.setRowHeight(24);
+
+        // Columns keep the width their contents need rather than being squeezed
+        // into the window, so the scroll pane scrolls sideways when they don't fit.
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                final int row = table.rowAtPoint(event.getPoint());
+                final int column = table.columnAtPoint(event.getPoint());
+
+                if (row >= 0 && row < recipeUrls.size() && column == LINK_COLUMN) {
+                    openInBrowser(recipeUrls.get(row));
+                }
+            }
+        });
+
+        table.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent event) {
+                final boolean overLink =
+                        table.columnAtPoint(event.getPoint()) == LINK_COLUMN
+                                && table.rowAtPoint(event.getPoint()) >= 0;
+                table.setCursor(Cursor.getPredefinedCursor(
+                        overLink ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+            }
+        });
+
+        return table;
+    }
+
+    private String tooltipFor(int row, int column) {
+        if (column == LINK_COLUMN && row < recipeUrls.size()) {
+            return recipeUrls.get(row);
+        }
+        return String.valueOf(recipeTableModel.getValueAt(row, column));
+    }
+
+    private void openInBrowser(String url) {
+        if (!Desktop.isDesktopSupported()
+                || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            errorLabel.setText("This system cannot open a browser. The address is " + url);
+            return;
+        }
+
+        try {
+            Desktop.getDesktop().browse(URI.create(url));
+        }
+        catch (IOException | IllegalArgumentException exception) {
+            errorLabel.setText("Could not open " + url);
         }
     }
 

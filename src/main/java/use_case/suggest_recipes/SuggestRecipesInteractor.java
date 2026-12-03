@@ -62,7 +62,7 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
         }
 
         presenter.prepareSuccessView(
-                new SuggestRecipesOutputData(toRecipeData(recipes)));
+                new SuggestRecipesOutputData(toRecipeData(recipes, ingredientNames)));
     }
 
     // Soonest-expiring first, duplicates removed, so the recipe service ranks
@@ -80,7 +80,8 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
         return List.copyOf(names);
     }
 
-    private List<SuggestRecipesOutputData.RecipeData> toRecipeData(List<Recipe> recipes) {
+    private List<SuggestRecipesOutputData.RecipeData> toRecipeData(
+            List<Recipe> recipes, List<String> pantryNames) {
         final List<SuggestRecipesOutputData.RecipeData> result = new ArrayList<>();
         for (Recipe recipe : recipes) {
             result.add(new SuggestRecipesOutputData.RecipeData(
@@ -88,9 +89,38 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
                     recipe.getTitle(),
                     recipe.getImageUrl(),
                     recipe.getSourceUrl(),
-                    recipe.getUsedIngredients(),
+                    inPantryWording(recipe.getUsedIngredients(), pantryNames),
                     recipe.getMissingIngredients()));
         }
         return result;
+    }
+
+    // The recipe service answers with its own name for whatever it matched, so a
+    // pantry holding "milk" is told it has "carnation milk". Each match is
+    // reported back in the pantry's own wording wherever one is recognisable.
+    private List<String> inPantryWording(List<String> usedIngredients,
+                                         List<String> pantryNames) {
+        final Set<String> displayed = new LinkedHashSet<>();
+        for (String usedIngredient : usedIngredients) {
+            displayed.add(pantryNameFor(usedIngredient, pantryNames));
+        }
+        return List.copyOf(displayed);
+    }
+
+    // The longest pantry name contained in the service's name wins, so a pantry
+    // holding both "milk" and "coconut milk" reports the more specific one. A
+    // match nothing in the pantry explains is left as the service worded it.
+    private String pantryNameFor(String usedIngredient, List<String> pantryNames) {
+        final String lowered = usedIngredient.toLowerCase(Locale.ROOT);
+        String best = usedIngredient;
+        int bestLength = 0;
+
+        for (String pantryName : pantryNames) {
+            if (lowered.contains(pantryName) && pantryName.length() > bestLength) {
+                best = pantryName;
+                bestLength = pantryName.length();
+            }
+        }
+        return best;
     }
 }
