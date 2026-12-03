@@ -15,7 +15,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-//Retrieves pantry history and calculates waste statistics.
+/**
+ * Loads pantry history and calculates waste statistics.
+ */
 public class HistoryInteractor implements HistoryInputBoundary {
 
   private final HistoryDataAccessInterface historyDataAccess;
@@ -28,6 +30,11 @@ public class HistoryInteractor implements HistoryInputBoundary {
     this.presenter = presenter;
   }
 
+  /**
+   * Filters the history log by date but keeps waste statistics all-time.
+   *
+   * @param inputData the selected date range
+   */
   @Override
   public void execute(HistoryInputData inputData) {
     LocalDate from = inputData.getFromDate();
@@ -58,6 +65,10 @@ public class HistoryInteractor implements HistoryInputBoundary {
     presenter.prepareSuccessView(outputData);
   }
 
+  /**
+   * Groups purchases by food name and counts used and discarded items.
+   * Deleted entries are excluded from the statistics.
+   */
   private List<WasteStats> calculateWasteStats(
           List<PantryEvent> events) {
 
@@ -91,6 +102,7 @@ public class HistoryInteractor implements HistoryInputBoundary {
 
       String itemId = entry.getKey();
 
+      // Deleted items are corrections, not actual purchases.
       if (!deletedItems.contains(itemId)) {
         String food = normalizeName(entry.getValue());
 
@@ -127,6 +139,7 @@ public class HistoryInteractor implements HistoryInputBoundary {
     return stats;
   }
 
+  // Treat names like "Apple" and "apple" as the same food.
   private String normalizeName(String name) {
     return name.trim()
             .replaceAll("\\s+", " ")

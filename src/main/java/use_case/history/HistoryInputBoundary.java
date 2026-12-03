@@ -2,7 +2,9 @@ package use_case.history;
 
 
 
-//Defines the input boundary for the history use case.
+/**
+ * Entry point for the history use case.
+ */
 public interface HistoryInputBoundary {
 
   /**

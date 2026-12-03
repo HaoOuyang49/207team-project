@@ -1,6 +1,8 @@
 package use_case.history;
 
-//Defines the output boundary for the history use case.
+/**
+ * Passes history results or errors to the presenter.
+ */
 public interface HistoryOutputBoundary {
 
   void prepareSuccessView(HistoryOutputData outputData);

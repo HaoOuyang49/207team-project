@@ -36,3 +36,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Application Runtime Data ###
+/history.csv
+/pantry.csv
