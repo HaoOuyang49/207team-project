@@ -11,6 +11,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -64,12 +66,26 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
         stateChanged();
     }
 
+    // The lookup reaches the network, so it runs off the event thread to keep
+    // the window responsive while recipes are being fetched.
     public void refresh() {
-        controller.execute();
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+                controller.execute();
+                return null;
+            }
+        }.execute();
     }
 
+    // The presenter now runs on the worker thread, and Swing components may only
+    // be touched on the event thread, so the repaint is handed back to it.
     @Override
     public void stateChanged() {
+        SwingUtilities.invokeLater(this::render);
+    }
+
+    private void render() {
         final SuggestRecipesState state = viewModel.getState();
 
         errorLabel.setText(state.getErrorMessage().isEmpty()
