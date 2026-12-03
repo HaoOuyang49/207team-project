@@ -40,3 +40,7 @@ build/
 ### Application Runtime Data ###
 /history.csv
 /pantry.csv
+
+### Secrets ###
+.env
+!.env.example
