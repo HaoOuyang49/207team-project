@@ -1,4 +1,4 @@
-package use_case.shopping_list;
+package use_case.shopping_list.create_list;
 
 public class CreateListInputData {
     private final String listName;

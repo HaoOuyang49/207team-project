@@ -37,6 +37,10 @@ build/
 ### Mac OS ###
 .DS_Store
 
+### Application Runtime Data ###
+/history.csv
+/pantry.csv
+
 ### Secrets ###
 .env
 !.env.example

@@ -1,10 +1,10 @@
-package use_case.shopping_list;
+package use_case.shopping_list.add_entry;
 
-public class RemoveEntryInputData {
+public class AddEntryOutputData {
     private final String listName;
     private final String itemName;
 
-    public RemoveEntryInputData(String listName, String itemName) {
+    public AddEntryOutputData(String listName, String itemName) {
         this.listName = listName;
         this.itemName = itemName;
     }

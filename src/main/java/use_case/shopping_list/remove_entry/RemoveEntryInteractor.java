@@ -1,24 +1,24 @@
-package use_case.shopping_list;
+package use_case.shopping_list.remove_entry;
 
-import entity.Quantity;
+import use_case.shopping_list.ShoppingListDataAccessInterface;
+
 import entity.ShoppingList;
-import entity.ShoppingListEntry;
 
 import java.io.IOException;
 
-public class AddEntryInteractor implements AddEntryInputBoundary {
+public class RemoveEntryInteractor implements RemoveEntryInputBoundary {
     private final ShoppingListDataAccessInterface dataAccess;
-    private final AddEntryOutputBoundary presenter;
+    private final RemoveEntryOutputBoundary presenter;
 
-    public AddEntryInteractor(
+    public RemoveEntryInteractor(
             ShoppingListDataAccessInterface dataAccess,
-            AddEntryOutputBoundary presenter) {
+            RemoveEntryOutputBoundary presenter) {
         this.dataAccess = dataAccess;
         this.presenter = presenter;
     }
 
     @Override
-    public void execute(AddEntryInputData inputData) {
+    public void execute(RemoveEntryInputData inputData) {
         if (inputData == null || inputData.getListName() == null
                 || inputData.getListName().trim().isEmpty()) {
             presenter.prepareFailView("List name must not be blank.");
@@ -28,12 +28,6 @@ public class AddEntryInteractor implements AddEntryInputBoundary {
         if (inputData.getItemName() == null
                 || inputData.getItemName().trim().isEmpty()) {
             presenter.prepareFailView("Item name must not be blank.");
-            return;
-        }
-
-        if (inputData.getAmount() <= 0 || inputData.getUnit() == null) {
-            presenter.prepareFailView(
-                    "Quantity must have a positive amount and a unit.");
             return;
         }
 
@@ -48,11 +42,7 @@ public class AddEntryInteractor implements AddEntryInputBoundary {
             }
 
             try {
-                list.addEntry(new ShoppingListEntry(
-                        inputData.getItemName(),
-                        new Quantity(
-                                inputData.getAmount(),
-                                inputData.getUnit())));
+                list.removeEntry(inputData.getItemName().trim());
             }
             catch (IllegalArgumentException exception) {
                 presenter.prepareFailView(exception.getMessage());
@@ -67,8 +57,7 @@ public class AddEntryInteractor implements AddEntryInputBoundary {
             return;
         }
 
-        presenter.prepareSuccessView(new AddEntryOutputData(
-                list.getName(),
-                inputData.getItemName().trim()));
+        presenter.prepareSuccessView(new RemoveEntryOutputData(
+                list.getName(), inputData.getItemName().trim()));
     }
 }

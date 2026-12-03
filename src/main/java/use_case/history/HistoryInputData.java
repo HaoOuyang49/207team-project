@@ -2,7 +2,10 @@ package use_case.history;
 
 import java.time.LocalDate;
 
-//Contains the date range requested by the user for viewing pantry history.
+/**
+ * The requested date range for pantry history.
+ * Either date can be null if there is no limit.
+ */
 public class HistoryInputData {
 
   private final LocalDate fromDate;

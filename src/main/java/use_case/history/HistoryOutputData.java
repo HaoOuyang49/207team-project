@@ -5,6 +5,9 @@ import entity.WasteStats;
 
 import java.util.List;
 
+/**
+ * Contains the filtered history log and all-time waste statistics.
+ */
 public class HistoryOutputData {
 
   private final List<PantryEvent> events;

@@ -1,4 +1,6 @@
-package use_case.shopping_list;
+package use_case.shopping_list.load_list;
+
+import use_case.shopping_list.ShoppingListDataAccessInterface;
 
 import entity.ShoppingList;
 import entity.ShoppingListEntry;
