@@ -10,12 +10,22 @@ import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.UUID;
 
+/**
+ * Removes an item from the pantry and records its deletion.
+ */
 public class DeleteItemInteractor implements DeleteItemInputBoundary {
 
   private final PantryDataAccessInterface pantryDataAccessObject;
   private final DeleteItemOutputBoundary deleteItemPresenter;
   private final HistoryDataAccessInterface historyDataAccessObject;
 
+  /**
+   * Sets up the delete item use case.
+   *
+   * @param pantryDataAccessObject access to pantry items
+   * @param deleteItemPresenter presenter for deletion results
+   * @param historyDataAccessObject access to pantry history
+   */
   public DeleteItemInteractor(
           PantryDataAccessInterface pantryDataAccessObject,
           DeleteItemOutputBoundary deleteItemPresenter,

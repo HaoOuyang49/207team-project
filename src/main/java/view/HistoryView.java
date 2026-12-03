@@ -47,6 +47,12 @@ public class HistoryView extends JPanel
                   "Frequently Wasted"
           });
 
+  /**
+   * Sets up the history page, including the date filter and tables.
+   *
+   * @param controller handles history requests
+   * @param viewModel provides the data to display
+   */
   public HistoryView(HistoryController controller,
                      HistoryViewModel viewModel) {
 

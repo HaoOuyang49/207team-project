@@ -27,6 +27,12 @@ public class FileHistoryDataAccessObject
 
   private final Path csvFile;
 
+  /**
+   * Opens the history CSV file or creates one if needed.
+   *
+   * @param csvPath path to the history file
+   * @throws UncheckedIOException if the file cannot be initialized
+   */
   public FileHistoryDataAccessObject(String csvPath) {
     csvFile = Path.of(csvPath);
 

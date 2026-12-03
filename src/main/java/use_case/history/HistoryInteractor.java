@@ -51,8 +51,7 @@ public class HistoryInteractor implements HistoryInputBoundary {
     try {
       events = historyDataAccess.getEvents(from, to);
       allEvents = historyDataAccess.getEvents(null, null);
-    }
-    catch (RuntimeException exception) {
+    } catch (RuntimeException exception) {
       presenter.prepareFailView("Unable to load history.");
       return;
     }
@@ -83,14 +82,11 @@ public class HistoryInteractor implements HistoryInputBoundary {
 
       if (type == EventType.PURCHASED) {
         purchasedItems.put(itemId, event.getItemName());
-      }
-      else if (type == EventType.USED) {
+      } else if (type == EventType.USED) {
         usedItems.add(itemId);
-      }
-      else if (type == EventType.DISCARDED) {
+      } else if (type == EventType.DISCARDED) {
         discardedItems.add(itemId);
-      }
-      else if (type == EventType.DELETED) {
+      } else if (type == EventType.DELETED) {
         deletedItems.add(itemId);
       }
     }

@@ -13,6 +13,14 @@ public class WasteStats {
   private final int timesUsed;
   private final int timesDiscarded;
 
+  /**
+   * Stores the purchase, usage and waste counts for a food.
+   *
+   * @param food name of the food
+   * @param timesPurchased number of purchases
+   * @param timesUsed number of times used
+   * @param timesDiscarded number of times discarded
+   */
   public WasteStats(String food, int timesPurchased,
                     int timesUsed, int timesDiscarded) {
     this.food = food;

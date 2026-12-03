@@ -45,6 +45,14 @@ public class HistoryState {
     private final String quantity;
     private final String eventType;
 
+    /**
+     * Creates a row for the history log.
+     *
+     * @param date date of the event
+     * @param itemName name of the item
+     * @param quantity displayed quantity
+     * @param eventType type of event
+     */
     public HistoryRow(String date, String itemName,
                       String quantity, String eventType) {
       this.date = date;
@@ -82,6 +90,16 @@ public class HistoryState {
     private final String wasteRate;
     private final boolean frequentlyWasted;
 
+    /**
+     * Creates a row for the waste statistics table.
+     *
+     * @param food name of the food
+     * @param timesPurchased number of purchases
+     * @param timesUsed number of times used
+     * @param timesDiscarded number of times discarded
+     * @param wasteRate formatted waste percentage
+     * @param frequentlyWasted whether the food is frequently wasted
+     */
     public WasteRow(String food, int timesPurchased,
                     int timesUsed, int timesDiscarded,
                     String wasteRate, boolean frequentlyWasted) {
