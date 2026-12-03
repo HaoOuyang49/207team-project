@@ -6,7 +6,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SpoonacularRecipeDataAccessTest {
@@ -44,19 +46,23 @@ class SpoonacularRecipeDataAccessTest {
                 recipe.getSourceUrl());
     }
 
+    // Constructing without a key must stay harmless so that the whole
+    // application still starts on a clone that has no .env file.
     @Test
-    void testMissingKeyIsRejected() {
-        assertTrue(assertThrowsRecipeServiceException().contains("API key"));
+    void testConstructingWithoutKeyDoesNotFail() {
+        assertDoesNotThrow(() -> new SpoonacularRecipeDataAccess("  "));
     }
 
-    private String assertThrowsRecipeServiceException() {
-        try {
-            new SpoonacularRecipeDataAccess("  ");
-            return "";
-        }
-        catch (RecipeServiceException exception) {
-            return exception.getMessage();
-        }
+    @Test
+    void testMissingKeyIsReportedWhenRecipesAreRequested() {
+        final SpoonacularRecipeDataAccess withoutKey =
+                new SpoonacularRecipeDataAccess("  ");
+
+        final RecipeServiceException exception = assertThrows(
+                RecipeServiceException.class,
+                () -> withoutKey.findByIngredients(List.of("eggs"), 5));
+
+        assertTrue(exception.getMessage().contains("API key"));
     }
 
     @Test
