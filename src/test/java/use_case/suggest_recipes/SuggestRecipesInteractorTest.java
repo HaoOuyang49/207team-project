@@ -72,6 +72,32 @@ class SuggestRecipesInteractorTest {
                 presenter.outputData.getRecipes().get(0).getTitle());
     }
 
+    @Test
+    void testMatchesAreReportedInThePantrysOwnWording() {
+        pantry.addItem("Milk");
+        recipeService.addRecipe(new Recipe(2, "Lemon Pie", null,
+                "https://example.com/recipe/2",
+                List.of("carnation milk"), List.of("lemon")));
+
+        interactor.execute(new SuggestRecipesInputData(5));
+
+        assertEquals(List.of("milk"),
+                presenter.outputData.getRecipes().get(0).getUsedIngredients());
+    }
+
+    @Test
+    void testAMatchThePantryDoesNotExplainKeepsTheServiceWording() {
+        pantry.addItem("Rice");
+        recipeService.addRecipe(new Recipe(3, "Paella", null,
+                "https://example.com/recipe/3",
+                List.of("saffron"), List.of("prawns")));
+
+        interactor.execute(new SuggestRecipesInputData(5));
+
+        assertEquals(List.of("saffron"),
+                presenter.outputData.getRecipes().get(0).getUsedIngredients());
+    }
+
     private Recipe recipe(String title) {
         return new Recipe(1, title, null, "https://example.com/recipe/1",
                 List.of("spinach"), List.of("cheese"));

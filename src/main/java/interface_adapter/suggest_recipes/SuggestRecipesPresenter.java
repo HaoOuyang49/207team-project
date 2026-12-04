@@ -8,6 +8,9 @@ import java.util.List;
 
 public class SuggestRecipesPresenter implements SuggestRecipesOutputBoundary {
 
+    private static final String NOTHING_MISSING = "nothing! go cook";
+    private static final String NONE = "—";
+
     private final SuggestRecipesViewModel viewModel;
 
     public SuggestRecipesPresenter(SuggestRecipesViewModel viewModel) {
@@ -22,8 +25,9 @@ public class SuggestRecipesPresenter implements SuggestRecipesOutputBoundary {
             rows.add(new SuggestRecipesState.RecipeRow(
                     recipe.getTitle(),
                     joinNames(recipe.getUsedIngredients()),
-                    joinNames(recipe.getMissingIngredients()),
-                    recipe.getSourceUrl()));
+                    missingWording(recipe),
+                    recipe.getSourceUrl(),
+                    recipe.canMakeNow()));
         }
 
         final SuggestRecipesState state = new SuggestRecipesState();
@@ -44,9 +48,18 @@ public class SuggestRecipesPresenter implements SuggestRecipesOutputBoundary {
         viewModel.notifyStateChanged();
     }
 
+    // A recipe the pantry covers outright says so in words rather than showing
+    // an empty list, since that is the one case worth celebrating.
+    private String missingWording(SuggestRecipesOutputData.RecipeData recipe) {
+        if (recipe.canMakeNow()) {
+            return NOTHING_MISSING;
+        }
+        return joinNames(recipe.getMissingIngredients());
+    }
+
     private String joinNames(List<String> names) {
         if (names.isEmpty()) {
-            return "—";
+            return NONE;
         }
         return String.join(", ", names);
     }

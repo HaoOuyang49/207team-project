@@ -30,13 +30,16 @@ public class SuggestRecipesState {
         private final String usedIngredients;
         private final String missingIngredients;
         private final String sourceUrl;
+        private final boolean canMakeNow;
 
         public RecipeRow(String title, String usedIngredients,
-                         String missingIngredients, String sourceUrl) {
+                         String missingIngredients, String sourceUrl,
+                         boolean canMakeNow) {
             this.title = title;
             this.usedIngredients = usedIngredients;
             this.missingIngredients = missingIngredients;
             this.sourceUrl = sourceUrl;
+            this.canMakeNow = canMakeNow;
         }
 
         public String getTitle() {
@@ -53,6 +56,10 @@ public class SuggestRecipesState {
 
         public String getSourceUrl() {
             return sourceUrl;
+        }
+
+        public boolean canMakeNow() {
+            return canMakeNow;
         }
     }
 }

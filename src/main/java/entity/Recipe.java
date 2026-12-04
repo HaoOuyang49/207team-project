@@ -55,6 +55,12 @@ public class Recipe {
         return missingIngredients.size();
     }
 
+    // A recipe the pantry already covers: it uses something that is there and
+    // needs nothing that isn't, so it can be cooked without shopping first.
+    public boolean isFullyCovered() {
+        return getUsedCount() > 0 && getMissingCount() == 0;
+    }
+
     public double matchRatio() {
         final int total = getUsedCount() + getMissingCount();
         if (total == 0) {
