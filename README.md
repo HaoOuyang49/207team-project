@@ -517,3 +517,80 @@ Stores all-time purchase, usage, and waste statistics for a food.
 
 - Fields: food, timesPurchased, timesUsed, timesDiscarded.
 - Methods: getters, wasteRate(), isFrequentlyWasted().
+
+---
+
+## API Usage
+
+**API Name:** Spoonacular Food API
+
+**Documentation:** https://spoonacular.com/food-api/docs
+
+**How it is used in the program:**
+
+When the user asks for recipe suggestions, the program sends what is in the pantry to
+`/recipes/findByIngredients`, soonest-expiring first, and the API answers with recipes
+built around those ingredients, each listing what the pantry already covers and what is
+still missing. The search is set to use as much of the pantry as possible, rather than
+to keep the shopping list short.
+
+---
+
+## Design Diagrams
+
+The PlantUML source for every diagram below is in `docs/diagrams/`.
+
+### UML Class Diagram
+
+#### Entities
+
+![Class diagram of the entity layer](docs/diagrams/entities.png)
+
+#### Layers
+
+Every use case is built the same way, so Suggest Recipes stands in for all of them.
+Note that each arrow crossing a package boundary points inward: the outer layers
+depend on the interfaces the use case layer declares, never the other way round.
+
+![Class diagram showing the Clean Architecture layers for Suggest Recipes](docs/diagrams/layers.png)
+
+### Sequence Diagrams
+
+#### Add an Item
+
+![Sequence diagram for adding an item to the pantry](docs/diagrams/add-item.png)
+
+#### Suggest Recipes
+
+![Sequence diagram for suggesting recipes](docs/diagrams/suggest-recipes.png)
+
+#### Purchase a Whole Shopping List
+
+![Sequence diagram for purchasing a whole shopping list](docs/diagrams/purchase-list.png)
+
+---
+
+## How to Run
+
+You need **Java 11 or later**.
+
+1. Open the project in IntelliJ and let Maven download the dependencies.
+2. Run `app.Main`.
+
+---
+
+## Notes
+
+### Spoonacular API Key
+
+Suggest Recipes needs a free Spoonacular key. Everything else in the app works without
+one.
+
+**For developers.** Copy `.env.example` to `.env` in the project root, and paste the API key after
+`SPOONACULAR_API_KEY=`. Never put the key in the repository or in a pull request.
+
+**For new users.** Make your own key:
+
+1. Sign up at <https://spoonacular.com/food-api>. The free tier is enough.
+2. Copy `.env.example` to `.env` in the project root.
+3. Paste your key after `SPOONACULAR_API_KEY=`.
