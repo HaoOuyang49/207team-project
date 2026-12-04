@@ -36,6 +36,9 @@ import interface_adapter.delete_item.DeleteItemPresenter;
 import interface_adapter.edit_item.EditItemController;
 import interface_adapter.edit_item.EditItemPresenter;
 import interface_adapter.edit_item.EditItemViewModel;
+import interface_adapter.expiring.ExpiringController;
+import interface_adapter.expiring.ExpiringPresenter;
+import interface_adapter.expiring.ExpiringViewModel;
 import interface_adapter.load_pantry.LoadPantryController;
 import interface_adapter.load_pantry.LoadPantryPresenter;
 import interface_adapter.mark_item.MarkItemController;
@@ -48,6 +51,9 @@ import use_case.PantryDataAccessInterface;
 import use_case.add_item.AddItemInteractor;
 import use_case.delete_item.DeleteItemInteractor;
 import use_case.edit_item.EditItemInteractor;
+import use_case.expiring.AlertQueue;
+import use_case.expiring.ExpiringDataAccessInterface;
+import use_case.expiring.ExpiringInteractor;
 import use_case.load_pantry.LoadPantryInteractor;
 import use_case.mark_item.MarkItemInteractor;
 import use_case.suggest_recipes.PantryIngredientsDataAccessInterface;
@@ -56,6 +62,7 @@ import use_case.suggest_recipes.SuggestRecipesInteractor;
 import view.AddItemDialog;
 import view.DashboardView;
 import view.EditItemDialog;
+import view.ExpiringView;
 import view.RecipeView;
 
 import javax.swing.BorderFactory;
@@ -92,9 +99,13 @@ public class AppBuilder {
     private final PantryDataAccessInterface pantryDataAccessObject;
     private final HistoryDataAccessInterface historyDataAccessObject;
     private final PantryIngredientsDataAccessInterface pantryIngredientsDataAccessObject;
+    private final ExpiringDataAccessInterface expiringDataAccessObject;
     private final ShoppingListDataAccessInterface shoppingListDataAccessObject;
 
+    private final AlertQueue alertQueue = new AlertQueue();
+
     private HistoryView historyView;
+    private ExpiringView expiringView;
     private RecipeView recipeView;
     private ShoppingListView shoppingListView;
 
@@ -114,6 +125,7 @@ public class AppBuilder {
 
         pantryDataAccessObject = pantryDao;
         pantryIngredientsDataAccessObject = pantryDao;
+        expiringDataAccessObject = pantryDao;
 
         shoppingListDataAccessObject = new FileShoppingListDataAccessObject(
                 Path.of(csvPath).resolveSibling("shopping_lists.csv").toString());
@@ -192,6 +204,20 @@ public class AppBuilder {
         return this;
     }
 
+    private void addExpiringView() {
+        final ExpiringViewModel viewModel = new ExpiringViewModel();
+        final ExpiringPresenter presenter = new ExpiringPresenter(viewModel);
+        final ExpiringInteractor interactor = new ExpiringInteractor(
+                expiringDataAccessObject,
+                presenter,
+                alertQueue
+        );
+        final ExpiringController controller = new ExpiringController(interactor);
+
+        expiringView = new ExpiringView(viewModel, controller);
+        cardPanel.add(expiringView, EXPIRED_AND_EXPIRING);
+    }
+
     private void addHistoryView() {
         final HistoryViewModel historyViewModel =
                 new HistoryViewModel();
@@ -268,7 +294,8 @@ public class AppBuilder {
     }
 
     public JFrame build() {
-        cardPanel.add(createPlaceholder("Expired and Expiring"), EXPIRED_AND_EXPIRING);
+        //cardPanel.add(createPlaceholder("Expired and Expiring"), EXPIRED_AND_EXPIRING);
+        addExpiringView();
         addShoppingListView();
         addHistoryView();
         addRecipeView();
@@ -334,11 +361,13 @@ public class AppBuilder {
         cardLayout.show(cardPanel, cardName);
         onOpen.run();
     }
-
+/*
     private JPanel createPlaceholder(String title) {
         final JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         panel.add(new JLabel(title + " — coming soon"), BorderLayout.NORTH);
         return panel;
     }
+
+ */
 }

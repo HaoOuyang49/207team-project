@@ -20,7 +20,7 @@ public class ExpiringInteractor implements ExpiringInputBoundary {
 
     @Override
     public void execute(ExpiringInputData inputData) {
-        List<PantryItem> pantryItems = dataAccess.getItemsInPantry();
+        final List<PantryItem> pantryItems = dataAccess.getItemsInPantry();
         if (pantryItems == null) {
             presenter.prepareFailView("Could not load items from pantry.");
             return;
@@ -28,12 +28,13 @@ public class ExpiringInteractor implements ExpiringInputBoundary {
 
         alertQueue.rebuild(pantryItems, inputData.getWarningWindowDays());
 
-        List<ExpiringAlertData> alertSnapshots = toAlertSnapshots(alertQueue.getOrderedAlerts());
+        final List<ExpiringAlertData> alertSnapshots =
+                toAlertSnapshots(alertQueue.getOrderedAlerts());
         presenter.prepareSuccessView(new ExpiringOutputData(alertSnapshots));
     }
 
     public static List<ExpiringAlertData> toAlertSnapshots(List<PantryItem> items) {
-        List<ExpiringAlertData> result = new ArrayList<>();
+        final List<ExpiringAlertData> result = new ArrayList<>();
         for (PantryItem item : items) {
             result.add(new ExpiringAlertData(
                     item.getId(),

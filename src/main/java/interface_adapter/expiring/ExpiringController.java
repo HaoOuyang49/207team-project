@@ -10,11 +10,7 @@ public class ExpiringController {
         this.expiringInteractor = expiringInteractor;
     }
 
-    public void loadExpiringAlerts() {
+    public void execute() {
         expiringInteractor.execute(new ExpiringInputData());
     }
-
-    // Note: Controllers/methods for using or discarding a food item are implemented
-    // separately by another teammate and should call alertQueue.dequeueById(itemId)
-    // (or trigger loadExpiringAlerts()) once an item is resolved.
 }

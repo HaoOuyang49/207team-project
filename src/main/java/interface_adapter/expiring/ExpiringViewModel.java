@@ -4,10 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExpiringViewModel {
-    public static final String VIEW_NAME = "expiring";
-    public static final String TITLE_LABEL = "Expiry Notifications";
-    public static final String REFRESH_BUTTON_LABEL = "Refresh";
-
     private final List<ExpiringViewModelListener> listeners = new ArrayList<>();
     private ExpiringState state = new ExpiringState();
 
@@ -23,15 +19,9 @@ public class ExpiringViewModel {
         this.state = state;
     }
 
-    public void notifyAlertsUpdated() {
+    public void notifyStateChanged() {
         for (ExpiringViewModelListener listener : listeners) {
-            listener.alertsUpdated(state);
-        }
-    }
-
-    public void notifyLoadFailed(String errorMessage) {
-        for (ExpiringViewModelListener listener : listeners) {
-            listener.loadFailed(errorMessage);
+            listener.stateChanged();
         }
     }
 }
