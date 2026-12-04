@@ -1,5 +1,9 @@
 package app;
 
+import interface_adapter.shopping_list.purchase_list.PurchaseListController;
+import interface_adapter.shopping_list.purchase_list.PurchaseListPresenter;
+import use_case.shopping_list.purchase_list.PurchaseListInteractor;
+
 import data_access.shopping_list.FileShoppingListDataAccessObject;
 import interface_adapter.shopping_list.ShoppingListViewModel;
 import interface_adapter.shopping_list.add_entry.AddEntryController;
@@ -252,8 +256,14 @@ public class AppBuilder {
         final RemoveEntryController removeController = new RemoveEntryController(
                 new RemoveEntryInteractor(shoppingListDataAccessObject,
                         new RemoveEntryPresenter(viewModel, loadController::execute)));
+        final PurchaseListPresenter purchasePresenter = new PurchaseListPresenter(
+                viewModel, loadController::execute, loadPantryController::execute);
+        final PurchaseListController purchaseController = new PurchaseListController(
+                new PurchaseListInteractor(shoppingListDataAccessObject,
+                        pantryDataAccessObject, historyDataAccessObject,
+                        pantryItemFactory, purchasePresenter));
         shoppingListView = new ShoppingListView(viewModel, createController,
-                loadController, addController, removeController);
+                loadController, addController, removeController, purchaseController);
         cardPanel.add(shoppingListView, SHOPPING_LISTS);
     }
 
