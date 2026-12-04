@@ -37,6 +37,7 @@ build/
 ### Application Runtime Data ###
 /history.csv
 /pantry.csv
+/shopping_lists.csv
 
 ### Secrets ###
 .env
