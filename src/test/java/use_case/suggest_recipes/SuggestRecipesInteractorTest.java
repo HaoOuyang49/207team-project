@@ -86,10 +86,24 @@ class SuggestRecipesInteractorTest {
     }
 
     @Test
-    void testAMatchThePantryDoesNotExplainKeepsTheServiceWording() {
-        pantry.addItem("Rice");
-        recipeService.addRecipe(new Recipe(3, "Paella", null,
+    void testAMatchSharingNoWordsIsAttributedToTheOnlyItemLeft() {
+        pantry.addItem("Apple");
+        recipeService.addRecipe(new Recipe(3, "Traditional Apple Tart", null,
                 "https://example.com/recipe/3",
+                List.of("granny smiths"), List.of("pastry")));
+
+        interactor.execute(new SuggestRecipesInputData(5));
+
+        assertEquals(List.of("apple"),
+                presenter.outputData.getRecipes().get(0).getUsedIngredients());
+    }
+
+    @Test
+    void testAnUnexplainedMatchKeepsTheServiceWordingWhenTheItemIsAmbiguous() {
+        pantry.addItem("Apple");
+        pantry.addItem("Rice");
+        recipeService.addRecipe(new Recipe(4, "Paella", null,
+                "https://example.com/recipe/4",
                 List.of("saffron"), List.of("prawns")));
 
         interactor.execute(new SuggestRecipesInputData(5));

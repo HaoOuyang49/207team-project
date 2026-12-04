@@ -102,18 +102,50 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
     private List<String> inPantryWording(List<String> usedIngredients,
                                          List<String> pantryNames) {
         final Set<String> displayed = new LinkedHashSet<>();
+        final List<String> unexplained = new ArrayList<>();
+
         for (String usedIngredient : usedIngredients) {
-            displayed.add(pantryNameFor(usedIngredient, pantryNames));
+            final String pantryName = pantryNameFor(usedIngredient, pantryNames);
+            if (pantryName == null) {
+                unexplained.add(usedIngredient);
+            }
+            else {
+                displayed.add(pantryName);
+            }
         }
+
+        displayed.addAll(attributed(unexplained, pantryNames, displayed));
         return List.copyOf(displayed);
     }
 
+    // Every match came from an ingredient this pantry was asked about, so one the
+    // names do not explain still belongs to some item no other match claimed.
+    // Which item is only certain when a single one is left over: a pantry holding
+    // just "apple" is told it has "granny smiths", and that can only be the apple.
+    // With more than one left over there is nothing to choose between them, so
+    // those matches stay in the service's own wording.
+    private List<String> attributed(List<String> unexplained,
+                                    List<String> pantryNames,
+                                    Set<String> alreadyExplained) {
+        if (unexplained.isEmpty()) {
+            return List.of();
+        }
+
+        final List<String> leftover = new ArrayList<>(pantryNames);
+        leftover.removeAll(alreadyExplained);
+
+        if (leftover.size() == 1) {
+            return leftover;
+        }
+        return unexplained;
+    }
+
     // The longest pantry name contained in the service's name wins, so a pantry
-    // holding both "milk" and "coconut milk" reports the more specific one. A
-    // match nothing in the pantry explains is left as the service worded it.
+    // holding both "milk" and "coconut milk" reports the more specific one.
+    // Null means nothing in the pantry accounts for this match.
     private String pantryNameFor(String usedIngredient, List<String> pantryNames) {
         final String lowered = usedIngredient.toLowerCase(Locale.ROOT);
-        String best = usedIngredient;
+        String best = null;
         int bestLength = 0;
 
         for (String pantryName : pantryNames) {
