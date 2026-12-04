@@ -1,0 +1,84 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+
+class PantryItem {
+  - itemId : String
+  - name : String
+  - purchasedDate : LocalDate
+  - expiryDate : LocalDate
+  + editPantryItem()
+  + daysUntilExpiry()
+  + isExpired()
+}
+
+class Quantity {
+  - amount : int
+}
+
+enum Unit {
+  COUNT
+  GRAM
+  MILLILITRE
+}
+
+class PantryItemFactory {
+  + create()
+  + restore()
+}
+
+class PantryEvent {
+  - eventId : String
+  - itemId : String
+  - itemName : String
+  - occurredAt : LocalDate
+}
+
+enum EventType {
+  PURCHASED
+  USED
+  DISCARDED
+  DELETED
+}
+
+class WasteStats {
+  - food : String
+  - timesPurchased : int
+  - timesUsed : int
+  - timesDiscarded : int
+  + wasteRate()
+  + isFrequentlyWasted()
+}
+
+class ShoppingList {
+  - name : String
+  + addEntry()
+  + removeEntry()
+  + markPurchased()
+  + clearList()
+}
+
+class ShoppingListEntry {
+  - itemName : String
+  - purchased : boolean
+  + markPurchased()
+}
+
+class Recipe {
+  - recipeId : int
+  - title : String
+  - sourceUrl : String
+  - usedIngredients : List<String>
+  - missingIngredients : List<String>
+  + isFullyCovered()
+  + matchRatio()
+}
+
+PantryItem *-- Quantity
+PantryEvent *-- Quantity
+ShoppingListEntry *-- Quantity
+Quantity --> Unit
+PantryEvent --> EventType
+PantryItemFactory ..> PantryItem : creates
+ShoppingList "1" *-- "0..*" ShoppingListEntry
+@enduml

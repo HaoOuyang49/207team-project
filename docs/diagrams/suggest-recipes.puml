@@ -1,0 +1,36 @@
+@startuml
+actor User
+participant RecipeView
+participant SuggestRecipesController
+participant SuggestRecipesInteractor
+participant PantryDataAccessObject
+participant CachedRecipeDataAccess
+participant SpoonacularRecipeDataAccess
+participant SuggestRecipesPresenter
+participant SuggestRecipesViewModel
+
+User -> RecipeView : open Suggest Recipes
+RecipeView -> SuggestRecipesController : execute()
+SuggestRecipesController -> SuggestRecipesInteractor : execute(inputData)
+SuggestRecipesInteractor -> PantryDataAccessObject : getItemsInPantry()
+SuggestRecipesInteractor -> SuggestRecipesInteractor : order the names by expiry
+SuggestRecipesInteractor -> CachedRecipeDataAccess : findByIngredients(names, max)
+
+alt this search has been made before
+  CachedRecipeDataAccess --> SuggestRecipesInteractor : the remembered recipes
+else first time for these ingredients
+  CachedRecipeDataAccess -> SpoonacularRecipeDataAccess : findByIngredients(names, max)
+  SpoonacularRecipeDataAccess --> CachedRecipeDataAccess : recipes
+  CachedRecipeDataAccess --> SuggestRecipesInteractor : recipes
+end
+
+alt the pantry is empty, or the service is unavailable
+  SuggestRecipesInteractor -> SuggestRecipesPresenter : prepareFailView(message)
+else recipes were found
+  SuggestRecipesInteractor -> SuggestRecipesPresenter : prepareSuccessView(outputData)
+end
+
+SuggestRecipesPresenter -> SuggestRecipesViewModel : setState, then notifyStateChanged
+SuggestRecipesViewModel -> RecipeView : stateChanged()
+RecipeView --> User : the suggestions, or the message
+@enduml

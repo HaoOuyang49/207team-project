@@ -1,0 +1,26 @@
+@startuml
+actor User
+participant AddItemDialog
+participant AddItemController
+participant AddItemInteractor
+participant PantryDataAccessObject
+participant FileHistoryDataAccessObject
+participant AddItemPresenter
+participant LoadPantryController
+
+User -> AddItemDialog : fill in and confirm
+AddItemDialog -> AddItemController : execute(name, amount, unit, expiry)
+AddItemController -> AddItemInteractor : execute(inputData)
+AddItemInteractor -> AddItemInteractor : check the details can be stored
+
+alt a detail cannot be stored
+  AddItemInteractor -> AddItemPresenter : prepareFailView(message)
+  AddItemPresenter -> AddItemDialog : show the message
+else the details are usable
+  AddItemInteractor -> PantryDataAccessObject : save(item)
+  AddItemInteractor -> FileHistoryDataAccessObject : record(purchase)
+  AddItemInteractor -> AddItemPresenter : prepareSuccessView()
+  AddItemPresenter -> LoadPantryController : execute()
+  LoadPantryController --> User : the refreshed pantry
+end
+@enduml
