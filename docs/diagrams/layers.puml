@@ -1,0 +1,47 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+
+package view {
+  class RecipeView
+}
+
+package interface_adapter {
+  class SuggestRecipesController
+  class SuggestRecipesPresenter
+  class SuggestRecipesViewModel
+}
+
+package use_case {
+  interface SuggestRecipesInputBoundary
+  interface SuggestRecipesOutputBoundary
+  interface RecipeDataAccessInterface
+  interface PantryIngredientsDataAccessInterface
+  class SuggestRecipesInteractor
+}
+
+package data_access {
+  class CachedRecipeDataAccess
+  class SpoonacularRecipeDataAccess
+  class PantryDataAccessObject
+}
+
+package entity {
+  class Recipe
+}
+
+RecipeView --> SuggestRecipesController
+SuggestRecipesViewModel --> RecipeView : notifies
+SuggestRecipesController --> SuggestRecipesInputBoundary
+SuggestRecipesInputBoundary <|.. SuggestRecipesInteractor
+SuggestRecipesInteractor --> SuggestRecipesOutputBoundary
+SuggestRecipesOutputBoundary <|.. SuggestRecipesPresenter
+SuggestRecipesPresenter --> SuggestRecipesViewModel
+SuggestRecipesInteractor --> PantryIngredientsDataAccessInterface
+SuggestRecipesInteractor --> RecipeDataAccessInterface
+PantryIngredientsDataAccessInterface <|.. PantryDataAccessObject
+RecipeDataAccessInterface <|.. CachedRecipeDataAccess
+RecipeDataAccessInterface <|.. SpoonacularRecipeDataAccess
+CachedRecipeDataAccess --> RecipeDataAccessInterface : wraps
+SuggestRecipesInteractor ..> Recipe
+@enduml

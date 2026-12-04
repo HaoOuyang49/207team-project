@@ -1,0 +1,31 @@
+@startuml
+actor User
+participant ShoppingListView
+participant PurchaseListController
+participant PurchaseListInteractor
+participant FileShoppingListDataAccessObject
+participant PantryDataAccessObject
+participant FileHistoryDataAccessObject
+participant PurchaseListPresenter
+
+User -> ShoppingListView : Purchase Entire List
+ShoppingListView -> PurchaseListController : execute(listName)
+PurchaseListController -> PurchaseListInteractor : execute(inputData)
+PurchaseListInteractor -> FileShoppingListDataAccessObject : getList(listName)
+
+alt the list is missing or empty
+  PurchaseListInteractor -> PurchaseListPresenter : prepareFailView(message)
+else the list has entries
+  PurchaseListInteractor -> PurchaseListInteractor : check every entry first
+
+  loop for each entry
+    PurchaseListInteractor -> PantryDataAccessObject : save(item)
+    PurchaseListInteractor -> FileHistoryDataAccessObject : record(purchase)
+  end
+
+  PurchaseListInteractor -> FileShoppingListDataAccessObject : saveList(emptied list)
+  PurchaseListInteractor -> PurchaseListPresenter : prepareSuccessView(outputData)
+end
+
+PurchaseListPresenter --> User : the result
+@enduml
