@@ -18,6 +18,9 @@ import use_case.shopping_list.remove_entry.RemoveEntryInteractor;
 import view.ShoppingListView;
 
 import data_access.pantry_access.PantryDataAccessObject;
+import data_access.recipe.ApiKeyLoader;
+import data_access.recipe.CachedRecipeDataAccess;
+import data_access.recipe.SpoonacularRecipeDataAccess;
 import entity.PantryEvent;
 import entity.PantryItemFactory;
 import interface_adapter.add_item.AddItemController;
@@ -33,6 +36,9 @@ import interface_adapter.load_pantry.LoadPantryController;
 import interface_adapter.load_pantry.LoadPantryPresenter;
 import interface_adapter.mark_item.MarkItemController;
 import interface_adapter.mark_item.MarkItemPresenter;
+import interface_adapter.suggest_recipes.SuggestRecipesController;
+import interface_adapter.suggest_recipes.SuggestRecipesPresenter;
+import interface_adapter.suggest_recipes.SuggestRecipesViewModel;
 import use_case.HistoryDataAccessInterface;
 import use_case.PantryDataAccessInterface;
 import use_case.add_item.AddItemInteractor;
@@ -40,9 +46,13 @@ import use_case.delete_item.DeleteItemInteractor;
 import use_case.edit_item.EditItemInteractor;
 import use_case.load_pantry.LoadPantryInteractor;
 import use_case.mark_item.MarkItemInteractor;
+import use_case.suggest_recipes.PantryIngredientsDataAccessInterface;
+import use_case.suggest_recipes.RecipeDataAccessInterface;
+import use_case.suggest_recipes.SuggestRecipesInteractor;
 import view.AddItemDialog;
 import view.DashboardView;
 import view.EditItemDialog;
+import view.RecipeView;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -77,10 +87,12 @@ public class AppBuilder {
     private final PantryItemFactory pantryItemFactory = new PantryItemFactory();
     private final PantryDataAccessInterface pantryDataAccessObject;
     private final HistoryDataAccessInterface historyDataAccessObject;
+    private final PantryIngredientsDataAccessInterface pantryIngredientsDataAccessObject;
+    private final ShoppingListDataAccessInterface shoppingListDataAccessObject;
 
     private HistoryView historyView;
+    private RecipeView recipeView;
     private ShoppingListView shoppingListView;
-    private final ShoppingListDataAccessInterface shoppingListDataAccessObject;
 
     private DashboardViewModel dashboardViewModel;
     private DashboardView dashboardView;
@@ -93,9 +105,14 @@ public class AppBuilder {
     private EditItemController editItemController;
 
     public AppBuilder(String csvPath) {
+        final PantryDataAccessObject pantryDao =
+                new PantryDataAccessObject(csvPath, pantryItemFactory);
+
+        pantryDataAccessObject = pantryDao;
+        pantryIngredientsDataAccessObject = pantryDao;
+
         shoppingListDataAccessObject = new FileShoppingListDataAccessObject(
                 Path.of(csvPath).resolveSibling("shopping_lists.csv").toString());
-        pantryDataAccessObject = new PantryDataAccessObject(csvPath, pantryItemFactory);
         historyDataAccessObject = new FileHistoryDataAccessObject(
                 Path.of(csvPath).resolveSibling("history.csv").toString()
       );
@@ -195,6 +212,33 @@ public class AppBuilder {
         cardPanel.add(historyView, PANTRY_HISTORY);
     }
 
+    private void addRecipeView() {
+        final SuggestRecipesViewModel viewModel = new SuggestRecipesViewModel();
+
+        final SuggestRecipesPresenter presenter =
+                new SuggestRecipesPresenter(viewModel);
+
+        final RecipeDataAccessInterface recipeDataAccess =
+                new CachedRecipeDataAccess(
+                        new SpoonacularRecipeDataAccess(ApiKeyLoader.spoonacularKey()));
+
+        final SuggestRecipesInteractor interactor =
+                new SuggestRecipesInteractor(
+                        pantryIngredientsDataAccessObject,
+                        recipeDataAccess,
+                        presenter);
+
+        final SuggestRecipesController controller =
+                new SuggestRecipesController(interactor);
+
+        recipeView = new RecipeView(
+                controller,
+                viewModel
+        );
+
+        cardPanel.add(recipeView, RECIPES);
+    }
+
     private void addShoppingListView() {
         final ShoppingListViewModel viewModel = new ShoppingListViewModel();
         final LoadListController loadController = new LoadListController(
@@ -216,8 +260,8 @@ public class AppBuilder {
     public JFrame build() {
         cardPanel.add(createPlaceholder("Expired and Expiring"), EXPIRED_AND_EXPIRING);
         addShoppingListView();
-        cardPanel.add(createPlaceholder("Suggest Recipes"), RECIPES);
         addHistoryView();
+        addRecipeView();
 
         final JLabel title = new JLabel("Pantry Tracker");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
@@ -254,8 +298,9 @@ public class AppBuilder {
         buttons.add(createNavigationButton(
                 "Dashboard", DashboardViewModel.VIEW_NAME, loadPantryController::execute));
         buttons.add(createNavigationButton("Expired and Expiring", EXPIRED_AND_EXPIRING));
-        buttons.add(createNavigationButton("Add/View Shopping Lists", SHOPPING_LISTS, shoppingListView::refresh));
-        buttons.add(createNavigationButton("Suggest Recipes", RECIPES));
+        buttons.add(createNavigationButton(
+                "Add/View Shopping Lists", SHOPPING_LISTS, shoppingListView::refresh));
+        buttons.add(createNavigationButton("Suggest Recipes", RECIPES, recipeView::refresh));
         buttons.add(createNavigationButton("View Pantry History", PANTRY_HISTORY, historyView::refresh));
 
         final JPanel sidebar = new JPanel(new BorderLayout());

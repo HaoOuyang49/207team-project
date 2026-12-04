@@ -5,6 +5,7 @@ import entity.PantryItemFactory;
 import entity.Quantity;
 import entity.Unit;
 import use_case.PantryDataAccessInterface;
+import use_case.suggest_recipes.PantryIngredientsDataAccessInterface;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -19,7 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-public class PantryDataAccessObject implements PantryDataAccessInterface {
+public class PantryDataAccessObject
+        implements PantryDataAccessInterface, PantryIngredientsDataAccessInterface {
     private static final String HEADER = "id,name,amount,unit,purchasedDate,expiryDate";
 
     private final Path csvFile;
