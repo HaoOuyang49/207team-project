@@ -8,12 +8,14 @@ import interface_adapter.shopping_list.add_entry.AddEntryController;
 import interface_adapter.shopping_list.create_list.CreateListController;
 import interface_adapter.shopping_list.load_list.LoadListController;
 import interface_adapter.shopping_list.remove_entry.RemoveEntryController;
+import interface_adapter.shopping_list.purchase_list.PurchaseListController;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -32,6 +34,7 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
     private final LoadListController loadController;
     private final AddEntryController addController;
     private final RemoveEntryController removeController;
+    private final PurchaseListController purchaseController;
     private final JTextField listNameField = new JTextField(20);
     private final JTextField itemNameField = new JTextField(18);
     private final JTextField amountField = new JTextField(5);
@@ -41,6 +44,7 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
     private final JButton addButton = new JButton("Add Item");
     private final JButton removeButton = new JButton("Remove Selected");
     private final JButton refreshButton = new JButton("Refresh");
+    private final JButton purchaseButton = new JButton("Purchase Entire List");
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"Item", "Amount", "Unit", "Purchased"}, 0) {
         @Override
@@ -58,12 +62,14 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
                             CreateListController createController,
                             LoadListController loadController,
                             AddEntryController addController,
-                            RemoveEntryController removeController) {
+                            RemoveEntryController removeController,
+                            PurchaseListController purchaseController) {
         this.viewModel = viewModel;
         this.createController = createController;
         this.loadController = loadController;
         this.addController = addController;
         this.removeController = removeController;
+        this.purchaseController = purchaseController;
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
@@ -89,6 +95,7 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
         actions.add(removeButton);
         actions.add(refreshButton);
+        actions.add(purchaseButton);
         footer.add(actions, BorderLayout.CENTER);
         footer.add(messageLabel, BorderLayout.SOUTH);
         add(footer, BorderLayout.SOUTH);
@@ -100,6 +107,7 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
         table.setName("entries");
         removeButton.addActionListener(event -> removeSelected());
         refreshButton.addActionListener(event -> refresh());
+        purchaseButton.addActionListener(event -> purchaseList());
         table.getSelectionModel().addListSelectionListener(event ->
                 removeButton.setEnabled(table.getSelectedRow() >= 0));
         viewModel.addListener(this);
@@ -154,6 +162,21 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
         removeController.execute(viewModel.getState().getListName(), itemName);
     }
 
+    private void purchaseList() {
+        final String listName = viewModel.getState().getListName();
+        final int answer = JOptionPane.showConfirmDialog(
+                this,
+                "Purchase every item in \"" + listName + "\"?\n"
+                        + "Items will be added to the pantry and this list will be cleared.",
+                "Confirm Purchase",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
+
+        if (answer == JOptionPane.YES_OPTION) {
+            purchaseController.execute(listName);
+        }
+    }
+
     /** Reload when the sidebar opens this card, keeping the current list selected. */
     public void refresh() {
         String listName = viewModel.getState().getListName();
@@ -176,6 +199,7 @@ public class ShoppingListView extends JPanel implements ShoppingListViewModelLis
         unitDropdown.setEnabled(opened);
         addButton.setEnabled(opened);
         refreshButton.setEnabled(opened);
+        purchaseButton.setEnabled(opened && !state.getEntries().isEmpty());
         removeButton.setEnabled(false);
         boolean failed = !state.getErrorMessage().isEmpty();
         messageLabel.setForeground(failed ? new Color(160, 0, 0) : Color.DARK_GRAY);

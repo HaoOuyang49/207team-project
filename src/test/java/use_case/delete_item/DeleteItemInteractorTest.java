@@ -145,6 +145,19 @@ class DeleteItemInteractorTest {
   }
 
   @Test
+  void testPantryWriteFailureDoesNotRecordDeletion() throws IOException {
+    Path pantryFile = tempDir.resolve("pantry.csv");
+    Files.delete(pantryFile);
+    Files.createDirectory(pantryFile);
+
+    interactor.execute(new DeleteItemInputData("I1"));
+
+    assertEquals(0, presenter.successCount);
+    assertEquals("Could not save the deletion to the pantry file.", presenter.errorMessage);
+    assertTrue(historyDao.getEvents(null, null).isEmpty());
+  }
+
+  @Test
   void testHistoryRecordingFailure() throws IOException {
 
     Files.writeString(
