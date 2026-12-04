@@ -90,7 +90,8 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
                     recipe.getImageUrl(),
                     recipe.getSourceUrl(),
                     inPantryWording(recipe.getUsedIngredients(), pantryNames),
-                    recipe.getMissingIngredients()));
+                    recipe.getMissingIngredients(),
+                    recipe.isFullyCovered()));
         }
         return result;
     }

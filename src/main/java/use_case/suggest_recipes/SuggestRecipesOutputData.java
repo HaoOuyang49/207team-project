@@ -23,15 +23,18 @@ public class SuggestRecipesOutputData {
         private final String sourceUrl;
         private final List<String> usedIngredients;
         private final List<String> missingIngredients;
+        private final boolean canMakeNow;
 
         public RecipeData(int recipeId, String title, String imageUrl, String sourceUrl,
-                          List<String> usedIngredients, List<String> missingIngredients) {
+                          List<String> usedIngredients, List<String> missingIngredients,
+                          boolean canMakeNow) {
             this.recipeId = recipeId;
             this.title = title;
             this.imageUrl = imageUrl;
             this.sourceUrl = sourceUrl;
             this.usedIngredients = List.copyOf(usedIngredients);
             this.missingIngredients = List.copyOf(missingIngredients);
+            this.canMakeNow = canMakeNow;
         }
 
         public int getRecipeId() {
@@ -56,6 +59,12 @@ public class SuggestRecipesOutputData {
 
         public List<String> getMissingIngredients() {
             return missingIngredients;
+        }
+
+        // Whether the pantry covers this recipe outright, decided by the use
+        // case so that nothing outside it has to work the rule out again.
+        public boolean canMakeNow() {
+            return canMakeNow;
         }
     }
 }

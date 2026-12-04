@@ -5,13 +5,17 @@ import interface_adapter.suggest_recipes.SuggestRecipesState;
 import interface_adapter.suggest_recipes.SuggestRecipesViewModel;
 import interface_adapter.suggest_recipes.SuggestRecipesViewModelListener;
 
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
 import javax.swing.BorderFactory;
+import javax.swing.InputMap;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
@@ -24,12 +28,15 @@ import java.awt.Cursor;
 import java.awt.Desktop;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class RecipeView extends JPanel implements SuggestRecipesViewModelListener {
 
@@ -41,6 +48,13 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
     private static final int CELL_PADDING = 18;
     private static final int MAX_COLUMN_WIDTH = 520;
 
+    private static final String HEADING = "Suggested Recipes";
+    private static final Color MAKEABLE_ROW = new Color(222, 247, 225);
+
+    private static final List<String> KONAMI = List.of(
+            "UP", "UP", "DOWN", "DOWN", "LEFT", "RIGHT", "LEFT", "RIGHT", "B", "A");
+
+    private final JLabel headingLabel = new JLabel(HEADING);
     private final JLabel errorLabel = new JLabel(" ");
 
     private final DefaultTableModel recipeTableModel = createTableModel(
@@ -50,7 +64,11 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
     // the width instead; the addresses are kept here, one per row, for the click.
     private final List<String> recipeUrls = new ArrayList<>();
 
+    // Which rows the pantry covers outright, so they can be picked out at a glance.
+    private final List<Boolean> makeableRows = new ArrayList<>();
+
     private JTable recipeTable;
+    private int konamiProgress;
 
     public RecipeView(SuggestRecipesController controller,
                       SuggestRecipesViewModel viewModel) {
@@ -63,8 +81,7 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
 
         viewModel.addListener(this);
 
-        final JLabel title = new JLabel("Suggested Recipes");
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
+        headingLabel.setFont(headingLabel.getFont().deriveFont(Font.BOLD, 22f));
 
         final JButton refreshButton = new JButton("Suggest Again");
         refreshButton.addActionListener(event -> refresh());
@@ -75,7 +92,7 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
         errorLabel.setForeground(Color.RED);
 
         final JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.add(title, BorderLayout.NORTH);
+        topPanel.add(headingLabel, BorderLayout.NORTH);
         topPanel.add(controls, BorderLayout.CENTER);
         topPanel.add(errorLabel, BorderLayout.SOUTH);
 
@@ -83,6 +100,8 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
 
         recipeTable = createRecipeTable();
         add(new JScrollPane(recipeTable), BorderLayout.CENTER);
+
+        installKonamiCode();
 
         stateChanged();
     }
@@ -114,9 +133,11 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
 
         recipeTableModel.setRowCount(0);
         recipeUrls.clear();
+        makeableRows.clear();
 
         for (SuggestRecipesState.RecipeRow row : state.getRecipeRows()) {
             recipeUrls.add(row.getSourceUrl());
+            makeableRows.add(row.canMakeNow());
             recipeTableModel.addRow(new Object[]{
                     row.getTitle(),
                     row.getUsedIngredients(),
@@ -169,6 +190,9 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
                 if (component instanceof JComponent) {
                     ((JComponent) component).setToolTipText(tooltipFor(row, column));
                 }
+                if (!isRowSelected(row)) {
+                    component.setBackground(isMakeable(row) ? MAKEABLE_ROW : getBackground());
+                }
                 return component;
             }
         };
@@ -204,6 +228,50 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
         });
 
         return table;
+    }
+
+    private boolean isMakeable(int row) {
+        return row >= 0 && row < makeableRows.size() && makeableRows.get(row);
+    }
+
+    // Easter egg. Lives entirely in the view: it changes a label and nothing
+    // else, so no other layer can observe it and no test depends on it.
+    private void installKonamiCode() {
+        final InputMap inputMap = getInputMap(WHEN_IN_FOCUSED_WINDOW);
+        final ActionMap actionMap = getActionMap();
+
+        final Set<String> distinctKeys = new LinkedHashSet<>(KONAMI);
+
+        for (String key : distinctKeys) {
+            final String actionName = "konami." + key;
+
+            inputMap.put(KeyStroke.getKeyStroke(key), actionName);
+            actionMap.put(actionName, new AbstractAction() {
+                @Override
+                public void actionPerformed(ActionEvent event) {
+                    advanceKonami(key);
+                }
+            });
+        }
+    }
+
+    private void advanceKonami(String key) {
+        if (!isShowing()) {
+            konamiProgress = 0;
+            return;
+        }
+
+        if (key.equals(KONAMI.get(konamiProgress))) {
+            konamiProgress++;
+        }
+        else {
+            konamiProgress = key.equals(KONAMI.get(0)) ? 1 : 0;
+        }
+
+        if (konamiProgress == KONAMI.size()) {
+            konamiProgress = 0;
+            headingLabel.setText("🍳 " + HEADING + " 🍳");
+        }
     }
 
     private String tooltipFor(int row, int column) {
