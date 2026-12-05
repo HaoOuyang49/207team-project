@@ -334,7 +334,7 @@ public class AppBuilder {
 
         buttons.add(createNavigationButton(
                 "Dashboard", DashboardViewModel.VIEW_NAME, loadPantryController::execute));
-        buttons.add(createNavigationButton("Expired and Expiring", EXPIRED_AND_EXPIRING));
+        buttons.add(createNavigationButton("Expired and Expiring", EXPIRED_AND_EXPIRING, expiringView::refresh));
         buttons.add(createNavigationButton(
                 "Add/View Shopping Lists", SHOPPING_LISTS, shoppingListView::refresh));
         buttons.add(createNavigationButton("Suggest Recipes", RECIPES, recipeView::refresh));

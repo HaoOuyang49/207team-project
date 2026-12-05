@@ -8,7 +8,6 @@ import interface_adapter.expiring.ExpiringViewModelListener;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -30,7 +29,6 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
     private final ExpiringViewModel viewModel;
     private final ExpiringController controller;
     private final JPanel alertsListPanel = new JPanel();
-    private final JButton refreshButton = new JButton("Refresh");
     private final JLabel messageLabel = new JLabel(" ");
 
     public ExpiringView(ExpiringViewModel viewModel, ExpiringController controller) {
@@ -42,11 +40,7 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
 
         final JLabel title = new JLabel("Expiry Notifications");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
-
-        final JPanel header = new JPanel(new BorderLayout());
-        header.add(title, BorderLayout.WEST);
-        header.add(refreshButton, BorderLayout.EAST);
-        add(header, BorderLayout.NORTH);
+        add(title, BorderLayout.NORTH);
 
         alertsListPanel.setLayout(new BoxLayout(alertsListPanel, BoxLayout.Y_AXIS));
         final JPanel scrollContent = new JPanel(new BorderLayout());
@@ -55,12 +49,11 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
 
         add(messageLabel, BorderLayout.SOUTH);
 
-        refreshButton.addActionListener(event -> refresh());
         viewModel.addListener(this);
         stateChanged();
     }
 
-    /** Reload when the sidebar opens this card. */
+    /** Reload automatically when the sidebar opens this card. */
     public void refresh() {
         controller.execute();
     }
