@@ -131,7 +131,7 @@ public class AppBuilder {
                 Path.of(csvPath).resolveSibling("shopping_lists.csv").toString());
         historyDataAccessObject = new FileHistoryDataAccessObject(
                 Path.of(csvPath).resolveSibling("history.csv").toString()
-      );
+        );
     }
 
     public AppBuilder addDashboardView() {
@@ -215,6 +215,19 @@ public class AppBuilder {
         final ExpiringController controller = new ExpiringController(interactor);
 
         expiringView = new ExpiringView(viewModel, controller);
+
+        final MarkItemPresenter markPresenter = new MarkItemPresenter(
+                () -> {
+                    expiringView.refresh();
+                    loadPantryController.execute();
+                },
+                expiringView::showMarkItemSuccess,
+                expiringView::showMarkItemError);
+        final MarkItemInteractor markInteractor = new MarkItemInteractor(
+                pantryDataAccessObject, markPresenter, historyDataAccessObject);
+        final MarkItemController markController = new MarkItemController(markInteractor);
+        expiringView.setMarkItemAction(markController::execute);
+
         cardPanel.add(expiringView, EXPIRED_AND_EXPIRING);
     }
 
