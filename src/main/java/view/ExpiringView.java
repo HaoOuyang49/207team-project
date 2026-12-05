@@ -1,5 +1,6 @@
 package view;
 
+import entity.EventType;
 import interface_adapter.expiring.ExpiringController;
 import interface_adapter.expiring.ExpiringState;
 import interface_adapter.expiring.ExpiringViewModel;
@@ -8,15 +9,20 @@ import interface_adapter.expiring.ExpiringViewModelListener;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /** A card in the shared application window displaying prioritized expiry alerts. */
 public class ExpiringView extends JPanel implements ExpiringViewModelListener {
@@ -30,6 +36,7 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
     private final ExpiringController controller;
     private final JPanel alertsListPanel = new JPanel();
     private final JLabel messageLabel = new JLabel(" ");
+    private BiConsumer<String, EventType> markItemAction;
 
     public ExpiringView(ExpiringViewModel viewModel, ExpiringController controller) {
         this.viewModel = viewModel;
@@ -51,6 +58,52 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
 
         viewModel.addListener(this);
         stateChanged();
+    }
+
+    public void setMarkItemAction(BiConsumer<String, EventType> markItemAction) {
+        this.markItemAction = markItemAction;
+        stateChanged();
+    }
+
+    public void showMarkItemError(String errorMessage) {
+        JOptionPane.showMessageDialog(
+                this, errorMessage, "Could Not Update Pantry", JOptionPane.ERROR_MESSAGE);
+    }
+
+    public void showMarkItemSuccess(EventType eventType) {
+        final Color darkGreen = new Color(20, 100, 55);
+        final Color lightGreen = new Color(232, 247, 237);
+        final Color borderGreen = new Color(105, 173, 126);
+
+        final JLabel checkmark = new JLabel("\u2713");
+        checkmark.setForeground(darkGreen);
+        checkmark.setFont(checkmark.getFont().deriveFont(Font.BOLD, 26f));
+
+        final JLabel message = new JLabel("<html>Item successfully removed from pantry.<br>"
+                + "REMOVAL REASON: " + eventType.name() + "</html>");
+        message.setForeground(darkGreen);
+
+        final JPanel messagePanel = new JPanel(new BorderLayout(10, 0));
+        messagePanel.setBackground(lightGreen);
+        messagePanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(borderGreen),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+        messagePanel.add(checkmark, BorderLayout.WEST);
+        messagePanel.add(message, BorderLayout.CENTER);
+
+        final JButton okButton = new JButton("OK");
+
+        final JOptionPane popup = new JOptionPane(
+                messagePanel,
+                JOptionPane.INFORMATION_MESSAGE,
+                JOptionPane.DEFAULT_OPTION,
+                null,
+                new Object[] {okButton});
+
+        final JDialog dialog = popup.createDialog(this, "Success");
+        okButton.addActionListener(event -> dialog.dispose());
+        dialog.getRootPane().setDefaultButton(okButton);
+        dialog.setVisible(true);
     }
 
     /** Reload automatically when the sidebar opens this card. */
@@ -103,12 +156,26 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
         final JLabel expiryLabel = new JLabel(row.getExpiryText());
         expiryLabel.setForeground(row.isExpired() ? EXPIRED_TEXT : WARNING_TEXT);
 
-        card.add(nameLabel, BorderLayout.CENTER);
-        card.add(expiryLabel, BorderLayout.EAST);
+        final JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        rightPanel.setOpaque(false);
+        rightPanel.add(expiryLabel);
+        rightPanel.add(createMarkItemButton("Discarded", row.getItemId(), EventType.DISCARDED));
 
-        // Note: Used / Discarded action buttons (BiConsumer<String, EventType> markItemAction)
-        // are implemented separately in DashboardView and omitted here.
+        card.add(nameLabel, BorderLayout.CENTER);
+        card.add(rightPanel, BorderLayout.EAST);
 
         return card;
+    }
+
+    private JButton createMarkItemButton(String label, String itemId, EventType eventType) {
+        final JButton button = new JButton(label);
+        final BiConsumer<String, EventType> action = markItemAction;
+        button.setEnabled(action != null);
+
+        if (action != null) {
+            button.addActionListener(event -> action.accept(itemId, eventType));
+        }
+
+        return button;
     }
 }
