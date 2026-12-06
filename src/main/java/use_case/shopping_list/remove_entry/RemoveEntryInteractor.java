@@ -43,15 +43,13 @@ public class RemoveEntryInteractor implements RemoveEntryInputBoundary {
 
             try {
                 list.removeEntry(inputData.getItemName().trim());
-            }
-            catch (IllegalArgumentException exception) {
+            } catch (IllegalArgumentException exception) {
                 presenter.prepareFailView(exception.getMessage());
                 return;
             }
 
             dataAccess.saveList(list);
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             presenter.prepareFailView(
                     "Unable to load or save the shopping list. Please try again.");
             return;

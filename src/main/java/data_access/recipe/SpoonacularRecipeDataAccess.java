@@ -53,11 +53,9 @@ public class SpoonacularRecipeDataAccess implements RecipeDataAccessInterface {
 
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new RecipeServiceException("Could not reach the recipe service.", exception);
-        }
-        catch (InterruptedException exception) {
+        } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new RecipeServiceException("Recipe lookup was interrupted.", exception);
         }

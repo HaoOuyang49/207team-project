@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+  Pantry Tracker Checkstyle configuration.
+
+  Starting point was Checkstyle's bundled sun_checks.xml, which reported 2278
+  violations against this codebase. Most of those came from a handful of rules that
+  either conflict with how this project is deliberately structured or enforce a house
+  style we did not adopt. Rather than silence Checkstyle with blanket suppressions, we
+  chose the rules we actually wanted to be held to and wrote down why for the rest.
+
+  Rules kept are the ones that catch real defects (StringLiteralEquality,
+  EqualsHashCode, FallThrough, MissingSwitchDefault) or real cruft (UnusedImports,
+  EmptyStatement), plus consistent formatting and naming.
+
+  Rules deliberately NOT enabled, and the reason for each:
+
+    PackageName          Our package names - interface_adapter, use_case, add_item,
+                         suggest_recipes - are the Clean Architecture layout this
+                         course teaches. sun_checks forbids underscores in package
+                         names, which would mean renaming every layer in the project.
+                         The architecture wins over the naming rule.
+
+    JavadocVariable      Javadoc on every private field, every method, and a
+    JavadocMethod        package-info.java for all 37 packages comes to roughly 760
+    MissingJavadocMethod violations of documentation that would restate the names.
+    JavadocPackage       We document the non-obvious instead: see the comments in
+                         CachedRecipeDataAccess and PantryItemFactory.
+
+    DesignForExtension   Requires every public method to be abstract, final, or
+                         Javadoc'd with an extension contract. Appropriate for a
+                         published library, not for an application where the classes
+                         behind our interfaces are not designed to be subclassed.
+
+    HiddenField          Flags constructor parameters that share a name with the field
+                         they initialise. That is idiomatic Java and reads better than
+                         inventing a second name for the same thing.
+
+    MagicNumber          Most instances are Swing layout values - widths, insets, grid
+                         positions - where a named constant hurts readability. The
+                         numbers that carry domain meaning, like the five-day expiry
+                         warning window, are already named constants.
+
+    FinalParameters      466 violations, all of them a stylistic preference about
+                         reassigning parameters. We do not reassign parameters; we just
+                         do not mark them final.
+-->
+
+<module name="Checker">
+    <property name="severity" value="error"/>
+    <property name="fileExtensions" value="java, properties, xml"/>
+
+    <!-- Files -->
+    <module name="NewlineAtEndOfFile"/>
+    <module name="FileTabCharacter"/>
+
+    <module name="LineLength">
+        <!-- sun_checks defaults to 80. 120 matches what the codebase was written to. -->
+        <property name="max" value="120"/>
+        <property name="ignorePattern" value="^package.*|^import.*|a href|href|http://|https://"/>
+    </module>
+
+    <module name="TreeWalker">
+
+        <!-- Imports -->
+        <module name="UnusedImports"/>
+        <module name="RedundantImport"/>
+        <module name="IllegalImport"/>
+
+        <!-- Likely defects -->
+        <module name="StringLiteralEquality"/>
+        <module name="EqualsHashCode"/>
+        <module name="FallThrough"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="EmptyStatement"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+        <module name="IllegalInstantiation"/>
+        <module name="OneStatementPerLine"/>
+
+        <!-- Naming. PackageName is deliberately absent; see the header comment. -->
+        <module name="TypeName"/>
+        <module name="MethodName"/>
+        <module name="MemberName"/>
+        <module name="ParameterName"/>
+        <module name="LocalVariableName"/>
+        <module name="LocalFinalVariableName"/>
+        <module name="ConstantName"/>
+        <module name="StaticVariableName"/>
+
+        <!-- Braces and blocks -->
+        <module name="NeedBraces"/>
+        <module name="LeftCurly"/>
+        <module name="RightCurly"/>
+        <module name="EmptyBlock">
+            <property name="option" value="text"/>
+        </module>
+        <module name="AvoidNestedBlocks"/>
+
+        <!-- Whitespace -->
+        <module name="WhitespaceAround"/>
+        <module name="WhitespaceAfter"/>
+        <module name="NoWhitespaceBefore"/>
+        <module name="GenericWhitespace"/>
+        <module name="MethodParamPad"/>
+        <module name="ParenPad"/>
+        <module name="TypecastParenPad"/>
+
+        <!-- Modifiers and layout -->
+        <module name="ModifierOrder"/>
+        <module name="RedundantModifier"/>
+        <module name="UpperEll"/>
+        <module name="ArrayTypeStyle"/>
+        <module name="DefaultComesLast"/>
+        <module name="HideUtilityClassConstructor"/>
+
+    </module>
+</module>

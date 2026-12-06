@@ -61,15 +61,13 @@ public class AddEntryInteractor implements AddEntryInputBoundary {
                         new Quantity(
                                 inputData.getAmount(),
                                 inputData.getUnit())));
-            }
-            catch (IllegalArgumentException exception) {
+            } catch (IllegalArgumentException exception) {
                 presenter.prepareFailView(exception.getMessage());
                 return;
             }
 
             dataAccess.saveList(list);
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             presenter.prepareFailView(
                     "Unable to load or save the shopping list. Please try again.");
             return;

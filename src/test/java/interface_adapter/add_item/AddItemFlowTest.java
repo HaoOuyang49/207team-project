@@ -41,7 +41,8 @@ class AddItemFlowTest {
             }
         });
         AddItemPresenter presenter = new AddItemPresenter(model, () -> callbacks.add("refresh"));
-        AddItemController controller = new AddItemController(new AddItemInteractor(pantry, presenter, factory, history));
+        AddItemController controller =
+                new AddItemController(new AddItemInteractor(pantry, presenter, factory, history));
 
         controller.execute("Rice", "500", null, "");
         assertEquals(List.of("Select a unit."), callbacks);

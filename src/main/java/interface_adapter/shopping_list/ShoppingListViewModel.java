@@ -8,7 +8,9 @@ public class ShoppingListViewModel {
     private final List<ShoppingListViewModelListener> listeners = new ArrayList<>();
     private ShoppingListState state = new ShoppingListState();
 
-    public ShoppingListState getState() { return state; }
+    public ShoppingListState getState() {
+        return state;
+    }
 
     public void setState(ShoppingListState state) {
         this.state = state;

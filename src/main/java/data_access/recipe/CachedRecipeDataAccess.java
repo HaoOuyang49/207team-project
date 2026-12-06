@@ -7,7 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-// Stands in front of another RecipeDataAccessInterface and remembers answers it has already seen; repeated lookups for the same ingredients cost no quota.
+// Stands in front of another RecipeDataAccessInterface and remembers answers it has
+// already seen; repeated lookups for the same ingredients cost no quota.
 public class CachedRecipeDataAccess implements RecipeDataAccessInterface {
 
     private final RecipeDataAccessInterface delegate;
