@@ -13,8 +13,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -59,37 +59,32 @@ public class HistoryView extends JPanel
     this.controller = controller;
     this.viewModel = viewModel;
 
-    setLayout(new BorderLayout(10, 10));
-    setBorder(BorderFactory.createEmptyBorder(
-            15, 15, 15, 15
-    ));
+    setLayout(new BorderLayout(10, 12));
+    setBackground(AppTheme.CANVAS_BG);
+    setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
     viewModel.addListener(this);
 
-    JPanel topPanel = new JPanel(new BorderLayout());
+    final JPanel topPanel = new JPanel(new BorderLayout(0, 8));
+    topPanel.setOpaque(false);
 
-    JLabel title = new JLabel("History & Waste Tracking");
-    title.setFont(title.getFont().deriveFont(
-            Font.BOLD, 22f
-    ));
+    final JLabel title = new JLabel("History & Waste Tracking");
+    title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
+    title.setForeground(AppTheme.TEXT_DARK);
 
     topPanel.add(title, BorderLayout.NORTH);
     topPanel.add(createFilterPanel(), BorderLayout.CENTER);
 
-    errorLabel.setForeground(Color.RED);
+    errorLabel.setForeground(AppTheme.DANGER_TEXT);
     topPanel.add(errorLabel, BorderLayout.SOUTH);
 
     add(topPanel, BorderLayout.NORTH);
 
-    JPanel tables = new JPanel(new GridLayout(2, 1, 0, 15));
+    final JPanel tables = new JPanel(new GridLayout(2, 1, 0, 12));
+    tables.setOpaque(false);
 
-    tables.add(createTablePanel(
-            "History Log", historyTableModel
-    ));
-
-    tables.add(createTablePanel(
-            "Waste Statistics - All Time", wasteTableModel
-    ));
+    tables.add(createTablePanel("History Log", historyTableModel));
+    tables.add(createTablePanel("Waste Statistics - All Time", wasteTableModel));
 
     add(tables, BorderLayout.CENTER);
 
@@ -97,13 +92,13 @@ public class HistoryView extends JPanel
   }
 
   private JPanel createFilterPanel() {
+    final JPanel panel = AppTheme.createCardPanel(
+            new FlowLayout(FlowLayout.LEFT, 8, 2), 8, 10, 8, 10);
 
-    JPanel panel = new JPanel(
-            new FlowLayout(FlowLayout.LEFT)
-    );
-
-    JButton filterButton = new JButton("Apply Filter");
-    JButton showAllButton = new JButton("Show All");
+    final JButton filterButton = new JButton("Apply Filter");
+    final JButton showAllButton = new JButton("Show All");
+    AppTheme.stylePrimaryButton(filterButton);
+    AppTheme.styleSecondaryButton(showAllButton);
 
     panel.add(new JLabel("From (YYYY-MM-DD):"));
     panel.add(fromField);
@@ -125,29 +120,37 @@ public class HistoryView extends JPanel
     return panel;
   }
 
-  private JPanel createTablePanel(
-          String title, DefaultTableModel model) {
+  private JPanel createTablePanel(String title, DefaultTableModel model) {
+    final JPanel card = AppTheme.createCardPanel(new BorderLayout(0, 8), 10, 12, 10, 12);
 
-    JPanel panel = new JPanel(new BorderLayout());
+    final JLabel headerLabel = new JLabel(title);
+    headerLabel.setFont(headerLabel.getFont().deriveFont(Font.BOLD, 14f));
+    headerLabel.setForeground(AppTheme.TEXT_DARK);
+    card.add(headerLabel, BorderLayout.NORTH);
 
-    panel.setBorder(
-            BorderFactory.createTitledBorder(title)
-    );
-
-    JTable table = new JTable(model);
-
+    final JTable table = new JTable(model);
     table.setFillsViewportHeight(true);
-    table.setRowHeight(24);
+    table.setRowHeight(26);
+    table.setBackground(AppTheme.CARD_BG);
+    table.setForeground(AppTheme.TEXT_DARK);
+    table.setGridColor(AppTheme.SIDEBAR_BG);
+    table.setSelectionBackground(AppTheme.PRIMARY_GOLD);
+    table.setSelectionForeground(AppTheme.TEXT_DARK);
 
-    panel.add(new JScrollPane(table), BorderLayout.CENTER);
+    final JTableHeader tableHeader = table.getTableHeader();
+    tableHeader.setBackground(AppTheme.SIDEBAR_BG);
+    tableHeader.setForeground(AppTheme.TEXT_DARK);
+    tableHeader.setFont(tableHeader.getFont().deriveFont(Font.BOLD));
 
-    return panel;
+    final JScrollPane scrollPane = new JScrollPane(table);
+    AppTheme.styleScrollPane(scrollPane);
+    card.add(scrollPane, BorderLayout.CENTER);
+
+    return card;
   }
 
   // History tables are read-only.
-  private static DefaultTableModel createTableModel(
-          String[] columns) {
-
+  private static DefaultTableModel createTableModel(String[] columns) {
     return new DefaultTableModel(columns, 0) {
       @Override
       public boolean isCellEditable(int row, int column) {
@@ -158,11 +161,9 @@ public class HistoryView extends JPanel
 
   // An empty date field means no date limit.
   private LocalDate parseDate(String text) {
-
     if (text.trim().isEmpty()) {
       return null;
     }
-
     return LocalDate.parse(text.trim());
   }
 
@@ -170,18 +171,14 @@ public class HistoryView extends JPanel
    * Reloads history using the current date filter.
    */
   public void refresh() {
-
     try {
-      LocalDate from = parseDate(fromField.getText());
-      LocalDate to = parseDate(toField.getText());
+      final LocalDate from = parseDate(fromField.getText());
+      final LocalDate to = parseDate(toField.getText());
 
       controller.execute(from, to);
 
     } catch (DateTimeParseException exception) {
-
-      errorLabel.setText(
-              "Please enter dates in YYYY-MM-DD format."
-      );
+      errorLabel.setText("Please enter dates in YYYY-MM-DD format.");
     }
   }
 
@@ -190,8 +187,7 @@ public class HistoryView extends JPanel
    */
   @Override
   public void stateChanged() {
-
-    HistoryState state = viewModel.getState();
+    final HistoryState state = viewModel.getState();
 
     errorLabel.setText(
             state.getErrorMessage().isEmpty()
@@ -200,9 +196,7 @@ public class HistoryView extends JPanel
 
     historyTableModel.setRowCount(0);
 
-    for (HistoryState.HistoryRow row
-            : state.getHistoryRows()) {
-
+    for (HistoryState.HistoryRow row : state.getHistoryRows()) {
       historyTableModel.addRow(new Object[]{
               row.getDate(),
               row.getItemName(),
@@ -213,9 +207,7 @@ public class HistoryView extends JPanel
 
     wasteTableModel.setRowCount(0);
 
-    for (HistoryState.WasteRow row
-            : state.getWasteRows()) {
-
+    for (HistoryState.WasteRow row : state.getWasteRows()) {
       wasteTableModel.addRow(new Object[]{
               row.getFood(),
               row.getTimesPurchased(),

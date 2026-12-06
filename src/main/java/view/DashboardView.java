@@ -32,18 +32,35 @@ public class DashboardView extends JPanel implements DashboardViewModelListener 
     public DashboardView(DashboardViewModel dashboardViewModel) {
         this.dashboardViewModel = dashboardViewModel;
 
-        setLayout(new BorderLayout(0, 12));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new BorderLayout(0, 14));
+        setBackground(AppTheme.CANVAS_BG);
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
-        final JPanel heading = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        heading.add(new JLabel("In-Pantry"));
-        heading.add(addItemButton);
+        final JLabel headingTitle = new JLabel("In-Pantry");
+        headingTitle.setFont(headingTitle.getFont().deriveFont(Font.BOLD, 22f));
+        headingTitle.setForeground(AppTheme.TEXT_DARK);
+
+        AppTheme.stylePrimaryButton(addItemButton);
         addItemButton.setEnabled(false);
+
+        final JPanel heading = new JPanel(new BorderLayout());
+        heading.setOpaque(false);
+        heading.add(headingTitle, BorderLayout.WEST);
+        heading.add(addItemButton, BorderLayout.EAST);
         add(heading, BorderLayout.NORTH);
 
+        cardGrid.setBackground(AppTheme.CANVAS_BG);
+        cardGrid.setBorder(BorderFactory.createEmptyBorder(2, 2, 6, 6));
+
         final JPanel scrollContent = new JPanel(new BorderLayout());
+        scrollContent.setBackground(AppTheme.CANVAS_BG);
         scrollContent.add(cardGrid, BorderLayout.NORTH);
-        add(new JScrollPane(scrollContent), BorderLayout.CENTER);
+
+        final JScrollPane scrollPane = new JScrollPane(scrollContent);
+        AppTheme.styleScrollPane(scrollPane);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(AppTheme.CANVAS_BG);
+        add(scrollPane, BorderLayout.CENTER);
 
         dashboardViewModel.addListener(this);
         stateChanged();
@@ -104,6 +121,7 @@ public class DashboardView extends JPanel implements DashboardViewModelListener 
         messagePanel.add(message, BorderLayout.CENTER);
 
         final JButton okButton = new JButton("OK");
+        AppTheme.styleSecondaryButton(okButton);
 
         final JOptionPane popup = new JOptionPane(
                 messagePanel,
@@ -130,14 +148,18 @@ public class DashboardView extends JPanel implements DashboardViewModelListener 
         cardGrid.removeAll();
 
         if (rows.isEmpty()) {
-            cardGrid.add(new JLabel("Your pantry is empty."));
+            final JLabel emptyLabel = new JLabel("Your pantry is empty.");
+            emptyLabel.setForeground(AppTheme.TEXT_MUTED);
+            cardGrid.add(emptyLabel);
         } else {
             for (DashboardState.PantryRow row : rows) {
                 cardGrid.add(createItemCard(row));
             }
 
             if (rows.size() % 2 != 0) {
-                cardGrid.add(new JPanel());
+                final JPanel spacer = new JPanel();
+                spacer.setOpaque(false);
+                cardGrid.add(spacer);
             }
         }
 
@@ -146,27 +168,41 @@ public class DashboardView extends JPanel implements DashboardViewModelListener 
     }
 
     private JPanel createItemCard(DashboardState.PantryRow row) {
-        final JPanel card = new JPanel(new BorderLayout(0, 6));
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEtchedBorder(),
-                BorderFactory.createEmptyBorder(8, 8, 8, 8)));
+        final JPanel card = AppTheme.createCardPanel(new BorderLayout(0, 10), 12, 14, 12, 14);
+
+        final JLabel nameLabel = new JLabel(row.getName());
+        nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD, 15f));
+        nameLabel.setForeground(AppTheme.TEXT_DARK);
+
+        final JLabel quantityLabel = new JLabel(row.getQuantityText());
+        quantityLabel.setFont(quantityLabel.getFont().deriveFont(Font.BOLD, 13f));
+        quantityLabel.setForeground(AppTheme.TEXT_MUTED);
+
+        final JLabel expiryLabel = new JLabel(row.getExpiryText());
+        expiryLabel.setForeground(AppTheme.TEXT_MUTED);
 
         final JPanel details = new JPanel(new BorderLayout(8, 4));
-        details.add(new JLabel(row.getName()), BorderLayout.CENTER);
-        details.add(new JLabel(row.getQuantityText()), BorderLayout.EAST);
-        details.add(new JLabel(row.getExpiryText()), BorderLayout.SOUTH);
+        details.setOpaque(false);
+        details.add(nameLabel, BorderLayout.CENTER);
+        details.add(quantityLabel, BorderLayout.EAST);
+        details.add(expiryLabel, BorderLayout.SOUTH);
         card.add(details, BorderLayout.NORTH);
 
-        final JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        final JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        actions.setOpaque(false);
+
         final JButton editButton = new JButton("Edit");
+        AppTheme.styleSecondaryButton(editButton);
         editButton.setEnabled(openEditItemDialog != null);
         if (openEditItemDialog != null) {
             editButton.addActionListener(event -> openEditItemDialog.accept(row));
         }
         actions.add(editButton);
-        actions.add(createMarkItemButton("Used", row.getItemId(), EventType.USED));
-        actions.add(createMarkItemButton("Discarded", row.getItemId(), EventType.DISCARDED));
+        actions.add(createMarkItemButton("Used", row.getItemId(), EventType.USED, false));
+        actions.add(createMarkItemButton("Discarded", row.getItemId(), EventType.DISCARDED, true));
+
         final JButton deleteButton = new JButton("Delete");
+        AppTheme.styleDangerButton(deleteButton);
         final Consumer<String> deleteAction = deleteItemAction;
         deleteButton.setEnabled(deleteAction != null);
 
@@ -180,8 +216,15 @@ public class DashboardView extends JPanel implements DashboardViewModelListener 
         return card;
     }
 
-    private JButton createMarkItemButton(String label, String itemId, EventType eventType) {
+    private JButton createMarkItemButton(String label, String itemId,
+                                         EventType eventType, boolean isDanger) {
         final JButton button = new JButton(label);
+        if (isDanger) {
+            AppTheme.styleDangerButton(button);
+        } else {
+            AppTheme.styleSecondaryButton(button);
+        }
+
         final BiConsumer<String, EventType> action = markItemAction;
         button.setEnabled(action != null);
 
