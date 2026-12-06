@@ -31,6 +31,13 @@ public class AddEntryInteractor implements AddEntryInputBoundary {
             presenter.prepareFailView("Item name must not be blank.");
             return;
         }
+        final String itemName = inputData.getItemName();
+        if (itemName.contains(",") || itemName.contains("\"")
+                || itemName.contains("\n") || itemName.contains("\r")) {
+            presenter.prepareFailView(
+                    "Item names cannot contain commas, double quotes, or line breaks.");
+            return;
+        }
 
         if (inputData.getAmount() <= 0 || inputData.getUnit() == null) {
             presenter.prepareFailView(
