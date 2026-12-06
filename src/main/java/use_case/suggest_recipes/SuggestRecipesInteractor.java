@@ -33,8 +33,7 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
 
         try {
             items = pantryDataAccess.getItemsInPantry();
-        }
-        catch (RuntimeException exception) {
+        } catch (RuntimeException exception) {
             presenter.prepareFailView("Unable to read the pantry.");
             return;
         }
@@ -50,8 +49,7 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
         try {
             recipes = recipeDataAccess.findByIngredients(
                     ingredientNames, inputData.getMaxResults());
-        }
-        catch (RuntimeException exception) {
+        } catch (RuntimeException exception) {
             presenter.prepareFailView("Recipe suggestions are unavailable right now.");
             return;
         }
@@ -108,8 +106,7 @@ public class SuggestRecipesInteractor implements SuggestRecipesInputBoundary {
             final String pantryName = pantryNameFor(usedIngredient, pantryNames);
             if (pantryName == null) {
                 unexplained.add(usedIngredient);
-            }
-            else {
+            } else {
                 displayed.add(pantryName);
             }
         }

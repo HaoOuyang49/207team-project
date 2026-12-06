@@ -54,8 +54,7 @@ public class InMemoryHistoryDataAccessObject
       if (existing.getItemId().equals(event.getItemId())) {
         if (existing.getType() == EventType.PURCHASED) {
           hasPurchase = true;
-        }
-        else {
+        } else {
           hasResolution = true;
         }
       }
@@ -65,8 +64,7 @@ public class InMemoryHistoryDataAccessObject
       if (hasPurchase) {
         throw new IllegalArgumentException("Item has already been purchased.");
       }
-    }
-    else if (!hasPurchase || hasResolution) {
+    } else if (!hasPurchase || hasResolution) {
       throw new IllegalArgumentException("Invalid history event.");
     }
   }

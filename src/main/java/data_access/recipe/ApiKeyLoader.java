@@ -45,8 +45,7 @@ public final class ApiKeyLoader {
                     return trimmed.substring(KEY_NAME.length() + 1).trim();
                 }
             }
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             return null;
         }
         return null;

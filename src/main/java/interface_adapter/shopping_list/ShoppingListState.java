@@ -18,9 +18,17 @@ public class ShoppingListState {
         this.errorMessage = errorMessage;
     }
 
-    public String getListName() { return listName; }
-    public List<EntryRow> getEntries() { return entries; }
-    public String getErrorMessage() { return errorMessage; }
+    public String getListName() {
+        return listName;
+    }
+
+    public List<EntryRow> getEntries() {
+        return entries;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
 
     public static final class EntryRow {
         private final String itemName;
@@ -35,9 +43,20 @@ public class ShoppingListState {
             this.purchased = purchased;
         }
 
-        public String getItemName() { return itemName; }
-        public int getAmount() { return amount; }
-        public String getUnit() { return unit; }
-        public boolean isPurchased() { return purchased; }
+        public String getItemName() {
+            return itemName;
+        }
+
+        public int getAmount() {
+            return amount;
+        }
+
+        public String getUnit() {
+            return unit;
+        }
+
+        public boolean isPurchased() {
+            return purchased;
+        }
     }
 }

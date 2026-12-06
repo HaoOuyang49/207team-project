@@ -5,7 +5,7 @@ import use_case.shopping_list.ShoppingListDataAccessInterface;
 
 import java.io.IOException;
 
-public class CreateListInteractor implements CreateListInputBoundary{
+public class CreateListInteractor implements CreateListInputBoundary {
     private final ShoppingListDataAccessInterface dataAccess;
     private final CreateListOutputBoundary presenter;
 
@@ -34,8 +34,7 @@ public class CreateListInteractor implements CreateListInputBoundary{
             }
 
             dataAccess.saveList(new ShoppingList(listName));
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             presenter.prepareFailView(
                     "Unable to save the shopping list. Please try again.");
             return;

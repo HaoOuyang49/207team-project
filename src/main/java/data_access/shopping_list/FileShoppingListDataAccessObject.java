@@ -103,8 +103,7 @@ public class FileShoppingListDataAccessObject
                 }
 
                 list.addEntry(entry);
-            }
-            catch (IllegalArgumentException exception) {
+            } catch (IllegalArgumentException exception) {
                 throw new IOException(
                         "Invalid shopping-list CSV record " + (index + 1),
                         exception);
@@ -149,12 +148,10 @@ public class FileShoppingListDataAccessObject
                     csvFile,
                     StandardCopyOption.ATOMIC_MOVE,
                     StandardCopyOption.REPLACE_EXISTING);
-        }
-        finally {
+        } finally {
             try {
                 Files.deleteIfExists(temporaryFile);
-            }
-            catch (IOException ignored) {
+            } catch (IOException ignored) {
                 // Cleanup must not hide the result of saving the CSV.
             }
         }

@@ -379,7 +379,7 @@ public class AppBuilder {
     }
 
     private JButton createNavigationButton(String label, String cardName) {
-        return createNavigationButton(label, cardName, () -> {});
+        return createNavigationButton(label, cardName, () -> { });
     }
 
     private JButton createNavigationButton(String label, String cardName, Runnable onOpen) {

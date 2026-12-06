@@ -32,8 +32,7 @@ public class LoadListInteractor implements LoadListInputBoundary {
 
         try {
             list = dataAccess.getList(inputData.getListName().trim());
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             presenter.prepareFailView(
                     "Unable to load the shopping list. Please try again.");
             return;
