@@ -1,5 +1,4 @@
 package entity;
-import entity.Unit;
 
 public final class Quantity {
     private final int amount;

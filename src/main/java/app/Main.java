@@ -15,6 +15,10 @@ public class Main {
     private static final Color CARD_BG = new Color(255, 254, 250);
     private static final Color TEXT_DARK = new Color(45, 36, 18);
 
+    private Main() {
+        // Entry point only; never instantiated.
+    }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             applyTheme();

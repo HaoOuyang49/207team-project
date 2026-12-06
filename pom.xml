@@ -30,4 +30,30 @@
         </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <!--
+              Checkstyle. Run it with:   mvn checkstyle:check
+              The ruleset is config/checkstyle.xml, which is committed so that everyone
+              on the team and anyone reading the repository is held to the same rules.
+
+              Deliberately not bound to a lifecycle phase: `mvn test` and `mvn package`
+              do not run Checkstyle, so a style violation can never block a build or a
+              demo. Style is checked on purpose, not by accident.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>config/checkstyle.xml</configLocation>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <consoleOutput>false</consoleOutput>
+                    <failOnViolation>true</failOnViolation>
+                    <violationSeverity>error</violationSeverity>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
 </project>

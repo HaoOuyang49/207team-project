@@ -50,8 +50,7 @@ public class PurchaseListInteractor implements PurchaseListInputBoundary {
         final ShoppingList list;
         try {
             list = shoppingDataAccess.getList(inputData.getListName().trim());
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             presenter.prepareFailView("Unable to load the shopping list.");
             return;
         }
@@ -109,8 +108,7 @@ public class PurchaseListInteractor implements PurchaseListInputBoundary {
 
             list.clearList();
             shoppingDataAccess.saveList(list);
-        }
-        catch (IOException | UncheckedIOException exception) {
+        } catch (IOException | UncheckedIOException exception) {
             presenter.prepareFailView(
                     "Could not finish saving the purchase. Check the pantry and list before trying again.");
             return;
