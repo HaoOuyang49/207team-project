@@ -1,31 +1,11 @@
 package app;
 
-import interface_adapter.shopping_list.purchase_list.PurchaseListController;
-import interface_adapter.shopping_list.purchase_list.PurchaseListPresenter;
-import use_case.shopping_list.purchase_list.PurchaseListInteractor;
-
-import data_access.shopping_list.FileShoppingListDataAccessObject;
-import interface_adapter.shopping_list.ShoppingListViewModel;
-import interface_adapter.shopping_list.add_entry.AddEntryController;
-import interface_adapter.shopping_list.add_entry.AddEntryPresenter;
-import interface_adapter.shopping_list.create_list.CreateListController;
-import interface_adapter.shopping_list.create_list.CreateListPresenter;
-import interface_adapter.shopping_list.load_list.LoadListController;
-import interface_adapter.shopping_list.load_list.LoadListPresenter;
-import interface_adapter.shopping_list.remove_entry.RemoveEntryController;
-import interface_adapter.shopping_list.remove_entry.RemoveEntryPresenter;
-import use_case.shopping_list.ShoppingListDataAccessInterface;
-import use_case.shopping_list.add_entry.AddEntryInteractor;
-import use_case.shopping_list.create_list.CreateListInteractor;
-import use_case.shopping_list.load_list.LoadListInteractor;
-import use_case.shopping_list.remove_entry.RemoveEntryInteractor;
-import view.ShoppingListView;
-
+import data_access.history.FileHistoryDataAccessObject;
 import data_access.pantry_access.PantryDataAccessObject;
 import data_access.recipe.ApiKeyLoader;
 import data_access.recipe.CachedRecipeDataAccess;
 import data_access.recipe.SpoonacularRecipeDataAccess;
-import entity.PantryEvent;
+import data_access.shopping_list.FileShoppingListDataAccessObject;
 import entity.PantryItemFactory;
 import interface_adapter.add_item.AddItemController;
 import interface_adapter.add_item.AddItemPresenter;
@@ -39,10 +19,24 @@ import interface_adapter.edit_item.EditItemViewModel;
 import interface_adapter.expiring.ExpiringController;
 import interface_adapter.expiring.ExpiringPresenter;
 import interface_adapter.expiring.ExpiringViewModel;
+import interface_adapter.history.HistoryController;
+import interface_adapter.history.HistoryPresenter;
+import interface_adapter.history.HistoryViewModel;
 import interface_adapter.load_pantry.LoadPantryController;
 import interface_adapter.load_pantry.LoadPantryPresenter;
 import interface_adapter.mark_item.MarkItemController;
 import interface_adapter.mark_item.MarkItemPresenter;
+import interface_adapter.shopping_list.ShoppingListViewModel;
+import interface_adapter.shopping_list.add_entry.AddEntryController;
+import interface_adapter.shopping_list.add_entry.AddEntryPresenter;
+import interface_adapter.shopping_list.create_list.CreateListController;
+import interface_adapter.shopping_list.create_list.CreateListPresenter;
+import interface_adapter.shopping_list.load_list.LoadListController;
+import interface_adapter.shopping_list.load_list.LoadListPresenter;
+import interface_adapter.shopping_list.purchase_list.PurchaseListController;
+import interface_adapter.shopping_list.purchase_list.PurchaseListPresenter;
+import interface_adapter.shopping_list.remove_entry.RemoveEntryController;
+import interface_adapter.shopping_list.remove_entry.RemoveEntryPresenter;
 import interface_adapter.suggest_recipes.SuggestRecipesController;
 import interface_adapter.suggest_recipes.SuggestRecipesPresenter;
 import interface_adapter.suggest_recipes.SuggestRecipesViewModel;
@@ -54,16 +48,26 @@ import use_case.edit_item.EditItemInteractor;
 import use_case.expiring.AlertQueue;
 import use_case.expiring.ExpiringDataAccessInterface;
 import use_case.expiring.ExpiringInteractor;
+import use_case.history.HistoryInteractor;
 import use_case.load_pantry.LoadPantryInteractor;
 import use_case.mark_item.MarkItemInteractor;
+import use_case.shopping_list.ShoppingListDataAccessInterface;
+import use_case.shopping_list.add_entry.AddEntryInteractor;
+import use_case.shopping_list.create_list.CreateListInteractor;
+import use_case.shopping_list.load_list.LoadListInteractor;
+import use_case.shopping_list.purchase_list.PurchaseListInteractor;
+import use_case.shopping_list.remove_entry.RemoveEntryInteractor;
 import use_case.suggest_recipes.PantryIngredientsDataAccessInterface;
 import use_case.suggest_recipes.RecipeDataAccessInterface;
 import use_case.suggest_recipes.SuggestRecipesInteractor;
 import view.AddItemDialog;
+import view.AppTheme;
 import view.DashboardView;
 import view.EditItemDialog;
 import view.ExpiringView;
+import view.HistoryView;
 import view.RecipeView;
+import view.ShoppingListView;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -76,16 +80,11 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.time.LocalDate;
-import java.util.List;
-import data_access.history.FileHistoryDataAccessObject;
-import interface_adapter.history.HistoryController;
-import interface_adapter.history.HistoryPresenter;
-import interface_adapter.history.HistoryViewModel;
-import use_case.history.HistoryInteractor;
-import view.HistoryView;
-
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class AppBuilder {
     private static final String EXPIRED_AND_EXPIRING = "expired and expiring";
@@ -95,6 +94,7 @@ public class AppBuilder {
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cardPanel = new JPanel(cardLayout);
+    private final Map<String, JButton> navButtons = new LinkedHashMap<>();
     private final PantryItemFactory pantryItemFactory = new PantryItemFactory();
     private final PantryDataAccessInterface pantryDataAccessObject;
     private final HistoryDataAccessInterface historyDataAccessObject;
@@ -119,6 +119,8 @@ public class AppBuilder {
     private EditItemViewModel editItemViewModel;
     private EditItemController editItemController;
 
+    private String activeCardName = DashboardViewModel.VIEW_NAME;
+
     public AppBuilder(String csvPath) {
         final PantryDataAccessObject pantryDao =
                 new PantryDataAccessObject(csvPath, pantryItemFactory);
@@ -132,6 +134,8 @@ public class AppBuilder {
         historyDataAccessObject = new FileHistoryDataAccessObject(
                 Path.of(csvPath).resolveSibling("history.csv").toString()
         );
+
+        cardPanel.setBackground(AppTheme.CANVAS_BG);
     }
 
     public AppBuilder addDashboardView() {
@@ -307,21 +311,25 @@ public class AppBuilder {
     }
 
     public JFrame build() {
-        //cardPanel.add(createPlaceholder("Expired and Expiring"), EXPIRED_AND_EXPIRING);
         addExpiringView();
         addShoppingListView();
         addHistoryView();
         addRecipeView();
 
         final JLabel title = new JLabel("Pantry Tracker");
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
-        title.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 24f));
+        title.setForeground(AppTheme.TEXT_DARK);
+        title.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+
+        final JPanel headerBanner = AppTheme.createHeaderBanner(new BorderLayout());
+        headerBanner.add(title, BorderLayout.WEST);
 
         final JPanel shell = new JPanel(new BorderLayout());
-        shell.add(title, BorderLayout.NORTH);
+        shell.setBackground(AppTheme.CANVAS_BG);
+        shell.add(headerBanner, BorderLayout.NORTH);
         shell.add(createSidebar(), BorderLayout.WEST);
         shell.add(cardPanel, BorderLayout.CENTER);
-        shell.setPreferredSize(new Dimension(1000, 650));
+        shell.setPreferredSize(new Dimension(1020, 660));
 
         openView(DashboardViewModel.VIEW_NAME, loadPantryController::execute);
 
@@ -343,20 +351,30 @@ public class AppBuilder {
     }
 
     private JPanel createSidebar() {
-        final JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 6));
+        final JPanel buttons = new JPanel(new GridLayout(0, 1, 0, 8));
+        buttons.setOpaque(false);
 
         buttons.add(createNavigationButton(
                 "Dashboard", DashboardViewModel.VIEW_NAME, loadPantryController::execute));
-        buttons.add(createNavigationButton("Expired and Expiring", EXPIRED_AND_EXPIRING, expiringView::refresh));
+        buttons.add(createNavigationButton(
+                "Expired and Expiring", EXPIRED_AND_EXPIRING, expiringView::refresh));
         buttons.add(createNavigationButton(
                 "Add/View Shopping Lists", SHOPPING_LISTS, shoppingListView::refresh));
         buttons.add(createNavigationButton("Suggest Recipes", RECIPES, recipeView::refresh));
         buttons.add(createNavigationButton("View Pantry History", PANTRY_HISTORY, historyView::refresh));
 
+        final JLabel brandFooter = new JLabel("PantryTracker");
+        brandFooter.setForeground(AppTheme.TEXT_MUTED);
+        brandFooter.setFont(brandFooter.getFont().deriveFont(Font.BOLD, 12f));
+
         final JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        sidebar.setBackground(AppTheme.SIDEBAR_BG);
+        sidebar.setPreferredSize(new Dimension(215, 0));
+        sidebar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 0, 1, AppTheme.CARD_BORDER),
+                BorderFactory.createEmptyBorder(14, 12, 12, 12)));
         sidebar.add(buttons, BorderLayout.NORTH);
-        sidebar.add(new JLabel("PantryTracker"), BorderLayout.SOUTH);
+        sidebar.add(brandFooter, BorderLayout.SOUTH);
         return sidebar;
     }
 
@@ -366,21 +384,33 @@ public class AppBuilder {
 
     private JButton createNavigationButton(String label, String cardName, Runnable onOpen) {
         final JButton button = new JButton(label);
+        AppTheme.styleNavButton(button, cardName.equals(activeCardName));
         button.addActionListener(event -> openView(cardName, onOpen));
+        button.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent event) {
+                if (!cardName.equals(activeCardName)) {
+                    button.setBackground(AppTheme.SECONDARY_BTN_HOVER);
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent event) {
+                if (!cardName.equals(activeCardName)) {
+                    button.setBackground(AppTheme.CARD_BG);
+                }
+            }
+        });
+        navButtons.put(cardName, button);
         return button;
     }
 
     private void openView(String cardName, Runnable onOpen) {
+        activeCardName = cardName;
+        for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
+            AppTheme.styleNavButton(entry.getValue(), entry.getKey().equals(cardName));
+        }
         cardLayout.show(cardPanel, cardName);
         onOpen.run();
     }
-/*
-    private JPanel createPlaceholder(String title) {
-        final JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        panel.add(new JLabel(title + " — coming soon"), BorderLayout.NORTH);
-        return panel;
-    }
-
- */
 }

@@ -26,11 +26,12 @@ import java.util.function.BiConsumer;
 
 /** A card in the shared application window displaying prioritized expiry alerts. */
 public class ExpiringView extends JPanel implements ExpiringViewModelListener {
-    private static final Color EXPIRED_BG = new Color(255, 235, 238);
+    private static final Color EXPIRED_BG = new Color(255, 236, 238);
+    private static final Color EXPIRED_BORDER = new Color(222, 138, 132);
     private static final Color EXPIRED_TEXT = new Color(183, 28, 28);
-    private static final Color WARNING_BG = new Color(255, 248, 225);
-    private static final Color WARNING_TEXT = new Color(230, 81, 0);
-    private static final Color ERROR_TEXT = new Color(160, 0, 0);
+    private static final Color WARNING_BG = new Color(255, 246, 214);
+    private static final Color WARNING_BORDER = new Color(224, 178, 64);
+    private static final Color WARNING_TEXT = new Color(180, 83, 9);
 
     private final ExpiringViewModel viewModel;
     private final ExpiringController controller;
@@ -42,17 +43,28 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
         this.viewModel = viewModel;
         this.controller = controller;
 
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        setLayout(new BorderLayout(10, 12));
+        setBackground(AppTheme.CANVAS_BG);
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
         final JLabel title = new JLabel("Expiry Notifications");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
+        title.setForeground(AppTheme.TEXT_DARK);
         add(title, BorderLayout.NORTH);
 
         alertsListPanel.setLayout(new BoxLayout(alertsListPanel, BoxLayout.Y_AXIS));
+        alertsListPanel.setBackground(AppTheme.CANVAS_BG);
+        alertsListPanel.setBorder(BorderFactory.createEmptyBorder(2, 2, 6, 6));
+
         final JPanel scrollContent = new JPanel(new BorderLayout());
+        scrollContent.setBackground(AppTheme.CANVAS_BG);
         scrollContent.add(alertsListPanel, BorderLayout.NORTH);
-        add(new JScrollPane(scrollContent), BorderLayout.CENTER);
+
+        final JScrollPane scrollPane = new JScrollPane(scrollContent);
+        AppTheme.styleScrollPane(scrollPane);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(AppTheme.CANVAS_BG);
+        add(scrollPane, BorderLayout.CENTER);
 
         add(messageLabel, BorderLayout.SOUTH);
 
@@ -92,6 +104,7 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
         messagePanel.add(message, BorderLayout.CENTER);
 
         final JButton okButton = new JButton("OK");
+        AppTheme.styleSecondaryButton(okButton);
 
         final JOptionPane popup = new JOptionPane(
                 messagePanel,
@@ -119,6 +132,7 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
 
         if (rows.isEmpty()) {
             final JLabel emptyLabel = new JLabel("No items expiring within 5 days.");
+            emptyLabel.setForeground(AppTheme.TEXT_MUTED);
             emptyLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             alertsListPanel.add(emptyLabel);
         } else {
@@ -129,7 +143,7 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
         }
 
         final boolean failed = !state.getErrorMessage().isEmpty();
-        messageLabel.setForeground(failed ? ERROR_TEXT : Color.DARK_GRAY);
+        messageLabel.setForeground(failed ? AppTheme.DANGER_TEXT : AppTheme.TEXT_MUTED);
         messageLabel.setText(failed
                 ? state.getErrorMessage()
                 : rows.isEmpty()
@@ -141,22 +155,24 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
     }
 
     private JPanel createAlertCard(ExpiringState.AlertRow row) {
-        final JPanel card = new JPanel(new BorderLayout(8, 4));
+        final Color fill = row.isExpired() ? EXPIRED_BG : WARNING_BG;
+        final Color border = row.isExpired() ? EXPIRED_BORDER : WARNING_BORDER;
+        final Color textColor = row.isExpired() ? EXPIRED_TEXT : WARNING_TEXT;
+
+        final JPanel card = AppTheme.createTintedCardPanel(
+                new BorderLayout(12, 4), fill, border, 10, 14, 10, 14);
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
-        card.setBackground(row.isExpired() ? EXPIRED_BG : WARNING_BG);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(row.isExpired() ? EXPIRED_TEXT : WARNING_TEXT, 1),
-                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 68));
 
         final JLabel nameLabel = new JLabel(row.getName());
-        nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD, 14f));
-        nameLabel.setForeground(row.isExpired() ? EXPIRED_TEXT : WARNING_TEXT);
+        nameLabel.setFont(nameLabel.getFont().deriveFont(Font.BOLD, 15f));
+        nameLabel.setForeground(textColor);
 
         final JLabel expiryLabel = new JLabel(row.getExpiryText());
-        expiryLabel.setForeground(row.isExpired() ? EXPIRED_TEXT : WARNING_TEXT);
+        expiryLabel.setFont(expiryLabel.getFont().deriveFont(Font.BOLD, 13f));
+        expiryLabel.setForeground(textColor);
 
-        final JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        final JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         rightPanel.setOpaque(false);
         rightPanel.add(expiryLabel);
         rightPanel.add(createMarkItemButton("Discarded", row.getItemId(), EventType.DISCARDED));
@@ -169,6 +185,7 @@ public class ExpiringView extends JPanel implements ExpiringViewModelListener {
 
     private JButton createMarkItemButton(String label, String itemId, EventType eventType) {
         final JButton button = new JButton(label);
+        AppTheme.styleDangerButton(button);
         final BiConsumer<String, EventType> action = markItemAction;
         button.setEnabled(action != null);
 

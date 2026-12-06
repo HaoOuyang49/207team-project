@@ -19,6 +19,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.BorderLayout;
@@ -26,7 +27,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Desktop;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
@@ -76,30 +76,40 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
         this.controller = controller;
         this.viewModel = viewModel;
 
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        setLayout(new BorderLayout(10, 12));
+        setBackground(AppTheme.CANVAS_BG);
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
         viewModel.addListener(this);
 
         headingLabel.setFont(headingLabel.getFont().deriveFont(Font.BOLD, 22f));
+        headingLabel.setForeground(AppTheme.TEXT_DARK);
 
         final JButton refreshButton = new JButton("Suggest Again");
+        AppTheme.stylePrimaryButton(refreshButton);
         refreshButton.addActionListener(event -> refresh());
 
-        final JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        controls.add(refreshButton);
+        errorLabel.setForeground(AppTheme.DANGER_TEXT);
 
-        errorLabel.setForeground(Color.RED);
+        final JPanel headerRow = new JPanel(new BorderLayout());
+        headerRow.setOpaque(false);
+        headerRow.add(headingLabel, BorderLayout.WEST);
+        headerRow.add(refreshButton, BorderLayout.EAST);
 
-        final JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.add(headingLabel, BorderLayout.NORTH);
-        topPanel.add(controls, BorderLayout.CENTER);
+        final JPanel topPanel = new JPanel(new BorderLayout(0, 6));
+        topPanel.setOpaque(false);
+        topPanel.add(headerRow, BorderLayout.NORTH);
         topPanel.add(errorLabel, BorderLayout.SOUTH);
 
         add(topPanel, BorderLayout.NORTH);
 
         recipeTable = createRecipeTable();
-        add(new JScrollPane(recipeTable), BorderLayout.CENTER);
+        final JScrollPane scrollPane = new JScrollPane(recipeTable);
+        AppTheme.styleScrollPane(scrollPane);
+
+        final JPanel tableCard = AppTheme.createCardPanel(new BorderLayout(), 10, 10, 10, 10);
+        tableCard.add(scrollPane, BorderLayout.CENTER);
+        add(tableCard, BorderLayout.CENTER);
 
         installKonamiCode();
 
@@ -176,7 +186,7 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
         final TableCellRenderer renderer = recipeTable.getTableHeader().getDefaultRenderer();
 
         return renderer.getTableCellRendererComponent(
-                recipeTable, tableColumn.getHeaderValue(), false, false, -1, column)
+                        recipeTable, tableColumn.getHeaderValue(), false, false, -1, column)
                 .getPreferredSize().width;
     }
 
@@ -191,14 +201,24 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
                     ((JComponent) component).setToolTipText(tooltipFor(row, column));
                 }
                 if (!isRowSelected(row)) {
-                    component.setBackground(isMakeable(row) ? MAKEABLE_ROW : getBackground());
+                    component.setBackground(isMakeable(row) ? MAKEABLE_ROW : AppTheme.CARD_BG);
                 }
                 return component;
             }
         };
 
         table.setFillsViewportHeight(true);
-        table.setRowHeight(24);
+        table.setRowHeight(26);
+        table.setBackground(AppTheme.CARD_BG);
+        table.setForeground(AppTheme.TEXT_DARK);
+        table.setGridColor(AppTheme.SIDEBAR_BG);
+        table.setSelectionBackground(AppTheme.PRIMARY_GOLD);
+        table.setSelectionForeground(AppTheme.TEXT_DARK);
+
+        final JTableHeader header = table.getTableHeader();
+        header.setBackground(AppTheme.SIDEBAR_BG);
+        header.setForeground(AppTheme.TEXT_DARK);
+        header.setFont(header.getFont().deriveFont(Font.BOLD));
 
         // Columns keep the width their contents need rather than being squeezed
         // into the window, so the scroll pane scrolls sideways when they don't fit.
@@ -263,8 +283,7 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
 
         if (key.equals(KONAMI.get(konamiProgress))) {
             konamiProgress++;
-        }
-        else {
+        } else {
             konamiProgress = key.equals(KONAMI.get(0)) ? 1 : 0;
         }
 
@@ -290,8 +309,7 @@ public class RecipeView extends JPanel implements SuggestRecipesViewModelListene
 
         try {
             Desktop.getDesktop().browse(URI.create(url));
-        }
-        catch (IOException | IllegalArgumentException exception) {
+        } catch (IOException | IllegalArgumentException exception) {
             errorLabel.setText("Could not open " + url);
         }
     }
